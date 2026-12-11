@@ -7,7 +7,7 @@ Die Einkaufsliste zum Abhaken: mit Barcode-Scanner, Spracheingabe und Teilen per
 ## Auf GitHub Pages veröffentlichen
 
 1. Auf github.com ein neues Repository anlegen, z. B. `einkaufsliste` (Public).
-2. „Add file“ → „Upload files“ und **alle** Dateien aus diesem Ordner hochladen, inklusive Ordner `icons`. `index.html` muss direkt im Hauptverzeichnis liegen.
+2. „Add file“ → „Upload files“ und **alle** Dateien aus diesem Ordner hochladen, inklusive der Ordner `icons`, `lang` und `vendor`. `index.html`, `app.js`, `boot.js` und `sw.js` müssen direkt im Hauptverzeichnis liegen.
 3. „Settings“ → „Pages“ → bei „Branch“ `main` und `/ (root)` wählen → „Save“.
 4. Nach 1–2 Minuten ist die App erreichbar unter `https://DEIN-NAME.github.io/einkaufsliste/`.
 
@@ -155,7 +155,7 @@ Auf Englisch ist alles übersetzt: Oberfläche, Tipps-Tour, Datenschutz & Impres
 - **Ketten:** UK (Tesco, Sainsbury’s, Asda, Aldi, Lidl, Morrisons, Waitrose, Co-op, Boots, B&Q …) bzw. USA (Walmart, Kroger, Target, Costco, Trader Joe’s, CVS, Home Depot …) – je nach Handy-Einstellung en-GB/en-US. Deutsche Ketten werden dort ausgeblendet und umgekehrt.
 - **Spracheingabe** auf Englisch, installierter App-Name „Shopping List“ (`manifest-en.webmanifest`).
 
-Technisch: Die englischen Texte stehen in `lang/en.js` (Wörterbuch Deutsch → Englisch, Wortschatz, Mengen, Ketten). Neue deutsche Texte in `index.html` brauchen dort eine Übersetzung, sonst erscheinen sie auf Englisch weiter deutsch.
+Technisch: Die englischen Texte stehen in `lang/en.js` (Wörterbuch Deutsch → Englisch, Wortschatz, Mengen, Ketten). Neue deutsche Texte in `app.js` bzw. `index.html` brauchen dort eine Übersetzung, sonst erscheinen sie auf Englisch weiter deutsch.
 
 ## Symbole
 
@@ -163,7 +163,7 @@ Auf Wunsch steht vor jedem Artikel ein kleines Bild (🥛 Milch, 🍞 Brot, 🔨
 
 ## Impressum & Datenschutz (vor dem Veröffentlichen ausfüllen!)
 
-In `index.html` nach `const LEGAL` suchen und deine Angaben eintragen:
+In `app.js` nach `const LEGAL` suchen und deine Angaben eintragen:
 
 ```js
 const LEGAL = {
@@ -234,7 +234,7 @@ Beim ersten Öffnen von „Reihenfolge im Markt“ bietet die App eine eigene ku
 
 ## App unterstützen
 
-Ganz unten in den Einstellungen. Die Links trägst du in `index.html` bei `SUPPORT_LINKS` ein, z. B.:
+Ganz unten in den Einstellungen. Die Links trägst du in `app.js` bei `SUPPORT_LINKS` ein (nur `https://`-Adressen werden angezeigt), z. B.:
 
 ```js
 const SUPPORT_LINKS = [
@@ -256,7 +256,7 @@ Die beiden Einträge lassen sich meist auch als eigenes Symbol auf den Home-Bild
 
 ## Updates
 
-Nach Änderungen an `index.html` in `sw.js` die Zeile `const VERSION = "einkaufsliste-v43";` hochzählen (v44, v45 …). Dann holen sich installierte Apps die neue Version.
+Nach Änderungen an `index.html`, `app.js` oder `boot.js` in `sw.js` die Zeile `const VERSION = "einkaufsliste-v44";` hochzählen (v45, v46 …). Dann holen sich installierte Apps die neue Version.
 
 Unter Menü → „Einstellungen“ → „Updates“ stellst du ein, wie das passiert:
 - **Auf Nachfrage (Standard):** Oben erscheint „Eine neue Version ist da“, und erst nach „Aktualisieren“ wird gewechselt. Mit ✕ blendest du den Hinweis bis zum nächsten Start aus, ohne zu aktualisieren. Aktualisieren geht dann jederzeit unter Einstellungen → Updates. Die bisherige Version bleibt auch dann, wenn du die App zwischendurch ganz schließt.
@@ -267,3 +267,23 @@ Dort gibt es auch „Jetzt nach Updates suchen“ und die installierte Versionsn
 ## Hinweis
 
 Die Liste wird nur auf dem jeweiligen Gerät gespeichert (außer bei gemeinsamen Listen, siehe oben). Wenn du im Browser die Website-Daten löschst, ist sie weg.
+
+## Sicherheit
+
+Stand v44 (Sicherheitsprüfung):
+
+- **Aufbau:** Der App-Code liegt in `app.js` (bzw. `boot.js` für das Design beim Start), nicht mehr direkt in der Seite. Dadurch kann `index.html` eine strenge **Content-Security-Policy** setzen: Es laufen nur Skripte von deiner eigenen Adresse; eingeschleuster Code (z. B. über einen Artikelnamen) würde vom Browser blockiert. Keine Inhalte von fremden Servern (Schriften und Bibliotheken liegen in `vendor/`).
+- **Alles von außen wird geprüft:** Änderungen aus geteilten Listen, Sicherungsdateien, Einladungslinks, empfangene Listen und gespeicherte Daten werden beim Laden/Empfang auf erlaubte Felder, Typen und Längen geprüft; Unbekanntes wird verworfen. Alle Texte werden nur als Text angezeigt (nie als HTML).
+- **Gemeinsame Listen:** Ende-zu-Ende-verschlüsselt (AES-256-GCM, zufälliger Schlüssel pro Liste). Der Schlüssel steht nur im Einladungslink (hinter dem `#`, wird nie an einen Server geschickt). Der Server (ntfy.sh) sieht nur Zeichensalat, Zeitpunkt und Größe der Nachrichten sowie die IP-Adresse. Nur `https://`-Server sind erlaubt; Einladungen mit eigenem Server zeigen einen Hinweis.
+- **Neuen Link erzeugen:** Teilen-Fenster → „Neuen Link erzeugen“. Alte Einladungen werden ungültig – nützlich, wenn ein Link in falsche Hände geraten ist oder jemand nicht mehr dabei sein soll.
+- **Schutz vor Überflutung:** höchstens 3000 Artikel pro Liste aus geteilten Listen, Zeitstempel aus der Zukunft werden begrenzt, Dateien sind in der Größe begrenzt.
+- **Einbetten verhindert:** Die App lässt sich nicht unsichtbar in fremde Seiten einbetten (Clickjacking).
+
+Was bewusst so ist (und nicht zu ändern geht, ohne die App „serverlos“ zu verlieren):
+
+- Wer den Einladungslink hat, kann die Liste lesen und ändern. Link nur an vertraute Personen schicken (z. B. per WhatsApp – dort ist er selbst verschlüsselt).
+- Mitglieder einer Liste vertrauen einander: Jeder kann Artikel ändern oder löschen und sich einen beliebigen Namen geben.
+- Daten liegen unverschlüsselt im Speicher des Browsers auf dem Handy (wie bei allen Web-Apps) – geschützt durch die Gerätesperre.
+- Sicherungsdateien enthalten auch die Schlüssel geteilter Listen: nicht weitergeben.
+- GitHub Pages erlaubt keine eigenen HTTP-Header; die Schutzregeln stehen deshalb in der Seite selbst (`<meta>`). Für die App-Store-Version lassen sich zusätzlich Header setzen.
+

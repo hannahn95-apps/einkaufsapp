@@ -4,12 +4,14 @@
    - Updates: „Auf Nachfrage“ (Standard) behält die benutzte Version, bis du „Aktualisieren“ tippst –
      auch über einen Neustart der App hinweg. „Automatisch“ übernimmt neue Versionen sofort.
    Bei Änderungen an der App die Versionsnummer erhöhen, damit Handys die neue Version bekommen. */
-const VERSION = "einkaufsliste-v43";
+const VERSION = "einkaufsliste-v44";
 const INBOX = "einkaufszettel-inbox";
 const SETTINGS = "einkaufsliste-settings";   // hier legt die App die Update-Einstellung ab
 const SHELL = [
   "./",
   "./index.html",
+  "./app.js",
+  "./boot.js",
   "./manifest.webmanifest",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
