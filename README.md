@@ -2,7 +2,7 @@
 
 Die Einkaufsliste zum Abhaken: mit Barcode-Scanner, Spracheingabe und Teilen per WhatsApp. Läuft als installierbare Web-App, auch offline.
 
-**Bedienung der Liste:** Oben ins Feld „Artikel hinzufügen“ tippen. In der Liste hakt das **Kästchen** vorne einen Artikel ab (oder nach rechts wischen); **Tippen auf den Namen** (oder ⋯) öffnet „Bearbeiten“ für Menge, Notiz, Preis, Laden und Platz im Markt. Im **Einkaufsmodus** gibt es kein Bearbeiten – dort hakt jedes Tippen auf die Zeile ab.
+**Bedienung der Liste:** Oben ins Feld „Artikel hinzufügen“ tippen. In der Liste hakt das **Kästchen** vorne einen Artikel ab (oder nach rechts wischen); **Tippen auf den Namen** (oder ⋯) öffnet „Bearbeiten“ für Menge, Notiz, Preis, Laden und Platz im Markt. Im **Einkaufsmodus** gibt es kein Bearbeiten – dort hakt jedes Tippen auf die Zeile ab. Im Fenster „Bearbeiten“ speichert **Enter** die Änderungen. Die **Zurück-Taste** des Handys schließt ein offenes Fenster (Bearbeiten, Einstellungen, Reihenfolge …) statt die App.
 
 ## Auf GitHub Pages veröffentlichen
 
@@ -75,8 +75,10 @@ Die Supermarkt-Erkennung kennt über 1.200 Artikel samt Mehrzahl, Zusammensetzun
 
 Menü → „Einstellungen“ → „Ansicht“ (oder beim Anlegen einer Liste wählen):
 
-- **Mit Kategorien:** ein Markt, Artikel nach dessen Reihenfolge sortiert.
-- **Nach Läden:** eine Liste für mehrere Läden. Du musst nichts einstellen: Jeder Artikel landet automatisch beim passenden Laden. „20 Eier und ein Hammer“ ergibt die Abschnitte **Supermarkt** und **Baumarkt**, „Ibuprofen“ kommt zur Apotheke, „HDMI Kabel“ zum Elektronikmarkt. Alles, was es auch im Supermarkt gibt (Bier, Katzenfutter …), bleibt im Supermarkt – außer Drogerie-Artikel: Shampoo, Zahnpasta & Co. kommen in den Abschnitt **Drogerie**.
+- **Bereiche (Standard, seit v41):** Jede Einkaufsliste ist immer in **Supermarkt**, **Drogerie** und **Baumarkt** aufgeteilt (leere Abschnitte werden nicht angezeigt). Der Supermarkt hat nur noch 8 grobe Bereiche: Obst & Gemüse · Brot & Backwaren · Kühlregal, Fleisch & Wurst · Vorrat (Nudeln, Konserven, Backen, Frühstück) · Süßes & Snacks · Getränke · Tiefkühl · Haushalt & Sonstiges. Drogerie und Baumarkt sind nicht weiter unterteilt. Baby- und Kinderartikel (Windeln, Feuchttücher, Babybrei, Schnuller …) kommen wie Drogerie-Artikel immer in die **Drogerie**, nicht in den Supermarkt. Im **Einkaufsmodus** fallen die Bereiche weg: Die Artikel stehen einfach in der Reihenfolge, in der du sie im Laden kaufst. Innerhalb eines Bereichs sortiert die App zunächst nach der feinen Reihenfolge des Markts (z. B. Milchprodukte vor Fleisch) und lernt beim Abhaken die genauen Plätze einzelner Artikel – so rücken Milch, Käse und Eier auseinander, wenn sie in deinem Markt an verschiedenen Stellen stehen. Weil es weniger Bereiche gibt, landet kaum noch etwas „falsch“; die genaue Reihenfolge lernt die App über die einzelnen Artikel (Abhaken → „Einzelne Artikel anpassen“). Die Reihenfolge der Bereiche richtet sich nach dem gewählten Markt (bei Aldi z. B. Kühlregal hinten) und lässt sich unter „Reihenfolge im Markt“ ändern. Über „Bestimmte Märkte festlegen“ wird aus „Supermarkt“ z. B. „Rewe“. Beim Artikel (Name antippen) lassen sich Laden und Bereich ändern; die App merkt sich das.
+  Beim Update auf v41 werden bestehende Supermarkt-Listen und Listen „Nach Läden“ einmal auf „Bereiche“ umgestellt (eigene Plätze einzelner Artikel ziehen mit um). Zurück geht es jederzeit unter „Ansicht“.
+- **Mit Kategorien (fein):** ein Markt, Artikel nach dessen Reihenfolge sortiert.
+- **Nach Läden (fein):** eine Liste für mehrere Läden. Du musst nichts einstellen: Jeder Artikel landet automatisch beim passenden Laden. „20 Eier und ein Hammer“ ergibt die Abschnitte **Supermarkt** und **Baumarkt**, „Ibuprofen“ kommt zur Apotheke, „HDMI Kabel“ zum Elektronikmarkt. Alles, was es auch im Supermarkt gibt (Bier, Katzenfutter …), bleibt im Supermarkt – außer Drogerie-Artikel: Shampoo, Zahnpasta & Co. kommen in den Abschnitt **Drogerie**.
 - **Laden im Namen:** Steht eine Kette im Artikel („Zahnpasta DM“, „Shampoo Rossmann“, „Schrauben OBI“, „Brot Lidl“), landet er bei diesem Laden bzw. dieser Laden-Art. Die Kette zählt nicht für die Kategorie („Zahnpasta DM“ → Zahnpflege). In einer normalen Supermarkt-Liste wandert so ein Artikel automatisch auf deine eigene Drogerie-Liste (bzw. Baumarkt-Liste), falls du eine hast.
   Optional legst du konkrete Läden fest (oben auf die Läden tippen → „Laden wählen“ bzw. „+ Laden festlegen“), z. B. Rewe statt „Supermarkt“. Dann gilt deren Reihenfolge. Wählst du einen Fachmarkt dazu (z. B. dm oder Fressnapf), bekommt er alles aus seinem Sortiment, also Shampoo → dm. Über ⋯ beim Artikel lässt sich der Laden ändern, die Liste merkt sich das.
 - **Einfache Liste:** ohne Kategorien und Markt, alles untereinander.
@@ -85,7 +87,17 @@ Die Kategorien werden immer im Hintergrund erkannt; beim Umschalten ist alles so
 
 ## Mehrere Listen
 
-Oben auf den Namen der Liste tippen (oder Menü → „Listen“): Listen wechseln, neue anlegen (z. B. „Drogerie“), umbenennen oder löschen. Jede Liste hat eigene Artikel und merkt sich ihren Markt.
+Oben auf den Namen der Liste tippen (oder Menü → „Einkaufslisten“): Listen wechseln, neue anlegen, umbenennen oder löschen. Jede Liste hat eigene Artikel und merkt sich ihren Markt. Im Bereich „To-dos“ zeigt dasselbe Fenster nur die To-do-Listen.
+
+## To-dos
+
+Oben unter dem Titel schaltest du zwischen **Einkaufen** und **To-dos** um. Beim ersten Tippen auf „To-dos“ legt die App eine Liste „To-dos“ an; weitere To-do-Listen (z. B. Haushalt, Garten, Arbeit) über den Titel → „Neue To-do-Liste“.
+
+- **Eintragen:** eine Aufgabe pro Eintrag (mehrere mit Zeilenumbruch oder „;“ trennen). Ein Termin geht gleich mit und wird aus dem Text genommen: „heute“, „morgen“, „übermorgen“, Wochentage („Müll rausbringen Freitag“, „bis Montag“), „nächste Woche“, „in 3 Tagen“, Datum („Steuer bis 31.5.“, „am 24.12.2027“).
+- **Anzeige:** gruppiert nach Überfällig · Heute · Morgen · Diese Woche · Später · Ohne Termin. Überfällige Aufgaben sind rot markiert, heutige gelb. Die Zahl am Knopf „To-dos“ zeigt, wie viele Aufgaben heute fällig oder überfällig sind.
+- **Bearbeiten:** Aufgabe antippen → Name, Termin (mit Schnellwahl Heute/Morgen/Nächste Woche/Kein Datum) und Notiz. Kästchen hakt ab, Wischen wie bei der Einkaufsliste.
+- **Teilen und Senden** funktionieren wie bei Einkaufslisten (die Einladung enthält, dass es eine To-do-Liste ist). Keine Kategorien, keine Vorschläge, kein Scanner und kein Einkaufsmodus in To-do-Listen.
+- Erinnerungen per Benachrichtigung gibt es (noch) nicht – dafür bräuchte die App einen Server oder die Store-Version.
 
 ## Preise
 
@@ -211,11 +223,11 @@ Grundlage der Sortierung sind die **Bereiche** (Kategorien) in der Reihenfolge d
 
 ## Liste umstellen
 
-Jede bestehende Liste lässt sich umstellen: Listen → ⋯ bei der Liste → „Ansicht“ (Kategorien · Nach Läden · Einfach) – oder für die aktuelle Liste Einstellungen → „Ansicht“. Die Artikel bleiben erhalten und werden neu sortiert; bei „Nach Läden“ werden sie automatisch auf Supermarkt, Baumarkt usw. verteilt.
+Jede bestehende Liste lässt sich umstellen: Listen → ⋯ bei der Liste → „Ansicht“ (Bereiche · Einfach · Kategorien · Nach Läden) – oder für die aktuelle Liste Einstellungen → „Ansicht“. Die Artikel bleiben erhalten und werden neu sortiert; bei „Nach Läden“ werden sie automatisch auf Supermarkt, Baumarkt usw. verteilt.
 
 ## Tipps beim ersten Start
 
-Beim ersten Start fragt die App, ob sie kurz zeigen soll, wie alles funktioniert. Die Tour zeigt in 11 Schritten die Grundlagen der Liste, den Laufweg und das Teilen einer Liste und führt Eintragen und Abhaken mit Beispiel-Artikeln vor. Die Beispiel-Artikel verschwinden am Ende wieder. Erneut starten: Einstellungen → „Tipps zur Bedienung“.
+Beim ersten Start fragt die App, ob sie kurz zeigen soll, wie alles funktioniert. Die Tour zeigt in 12 Schritten die Grundlagen der Liste, den Laufweg und das Teilen einer Liste und führt Eintragen und Abhaken mit Beispiel-Artikeln vor. Die Beispiel-Artikel verschwinden am Ende wieder. Erneut starten: Einstellungen → „Tipps zur Bedienung“.
 
 Beim ersten Öffnen von „Reihenfolge im Markt“ bietet die App eine eigene kurze Einführung an (6 Schritte: Bereiche, Verschieben, Pfeile, Speichern, eigene Filiale, Lernen beim Abhaken). Später jederzeit über „Kurz erklären“ im selben Fenster.
 
@@ -243,7 +255,7 @@ Die beiden Einträge lassen sich meist auch als eigenes Symbol auf den Home-Bild
 
 ## Updates
 
-Nach Änderungen an `index.html` in `sw.js` die Zeile `const VERSION = "einkaufsliste-v39";` hochzählen (v40, v41 …). Dann holen sich installierte Apps die neue Version.
+Nach Änderungen an `index.html` in `sw.js` die Zeile `const VERSION = "einkaufsliste-v42";` hochzählen (v43, v44 …). Dann holen sich installierte Apps die neue Version.
 
 Unter Menü → „Einstellungen“ → „Updates“ stellst du ein, wie das passiert:
 - **Auf Nachfrage (Standard):** Oben erscheint „Eine neue Version ist da“, und erst nach „Aktualisieren“ wird gewechselt. Mit ✕ blendest du den Hinweis bis zum nächsten Start aus, ohne zu aktualisieren. Aktualisieren geht dann jederzeit unter Einstellungen → Updates. Die bisherige Version bleibt auch dann, wenn du die App zwischendurch ganz schließt.

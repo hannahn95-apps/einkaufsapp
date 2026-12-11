@@ -94,7 +94,7 @@ try{
 .swatch span{font-size:calc(15px*var(--fs));font-weight:700;min-width:0}
 .swatch[aria-pressed="true"],.seg button[aria-pressed="true"]{border-color:var(--aisle);box-shadow:inset 0 0 0 1px var(--aisle)}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.seg.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.seg.two,.seg.four{grid-template-columns:repeat(2,minmax(0,1fr))}
 .seg button{border:2px solid var(--line);background:var(--bg);border-radius:var(--r);padding:11px 4px;font-weight:700;font-size:calc(15px*var(--fs));min-width:0}
 .seg button b{display:block}
 .seg button small{display:block;font-weight:400;font-size:calc(12px*var(--fs));color:var(--muted);margin-top:2px}
@@ -473,6 +473,21 @@ body.shopmode .cart{margin-top:18px}
 /* Zeilen außerhalb des Bildschirms nicht vorab aufbauen – macht Umschalten und Abhaken bei langen Listen flüssiger */
 #list ul.items > li{content-visibility:auto;contain-intrinsic-size:auto 56px}
 /* Einkaufsmodus: nur das Nötigste – keine Teilen-Infos, keine Summe, kein Update-Hinweis; Markt nur klein als Text */
+/* Umschalter Einkauf / To-dos */
+.modetabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--surface);border:1.5px solid var(--line);border-radius:999px;padding:3px}
+.modetabs button{display:flex;align-items:center;justify-content:center;gap:7px;border:0;background:none;border-radius:999px;padding:6px 8px;min-height:36px;font:inherit;font-weight:700;font-size:calc(14.5px*var(--fs));color:var(--muted);cursor:pointer}
+.modetabs svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+.modetabs button[aria-selected="true"]{background:var(--aisle);color:var(--aisle-fg)}
+.tbadge{font-style:normal;background:var(--tag);color:var(--tag-fg);border-radius:999px;min-width:20px;padding:0 6px;font-size:calc(12px*var(--fs));line-height:20px;text-align:center}
+body.shopmode .modetabs{display:none}
+/* To-do-Listen: kein Markt, kein Scanner, keine Vorschläge, kein Einkaufsmodus */
+body.todo #scanBtn, body.todo #shopBtn, body.todo #freqWrap, body.todo #storeChip, body.todo #shopsChip, body.todo #sumLine, body.todo #hint{display:none!important}
+.due{flex:0 0 auto;font-size:calc(13px*var(--fs));font-weight:700;color:var(--muted);border:1.5px solid var(--line);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.due.today{background:var(--tag);color:var(--tag-fg);border-color:transparent}
+.due.over{background:var(--danger);color:#fff;border-color:transparent}
+li.done .due{background:none;color:var(--done);border-color:var(--line)}
+.todo-sec.over .sign .name{color:var(--danger)}
+.duechips{padding-top:0;flex-wrap:wrap}
 body.shopmode #syncBar, body.shopmode #sumLine, body.shopmode #updBar, body.shopmode #shareIco{display:none!important}
 body.shopmode .sub .store{border:0;background:none;padding:0;pointer-events:none;max-width:55%}
 body.shopmode .sub .store b{font-weight:600;color:var(--muted);font-size:calc(14px*var(--fsb))}
@@ -491,6 +506,10 @@ body.shopmode .sub .store svg:last-child{display:none}
       <button class="iconbtn" id="menuBtn" type="button" aria-label="Menü öffnen" title="Menü">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
+    </div>
+    <div class="modetabs" id="modeTabs" role="tablist" aria-label="Einkaufen oder To-dos">
+      <button type="button" role="tab" data-mode="shop" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.5l2.2 10.5a1.5 1.5 0 0 0 1.5 1.2h8.3a1.5 1.5 0 0 0 1.5-1.1L21 8H6.3"/><circle cx="9.5" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/></svg><span>Einkaufen</span></button>
+      <button type="button" role="tab" data-mode="todo" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/><path d="m8 12.3 2.8 2.8L16.5 9.4"/></svg><span>To-dos</span><em class="tbadge" id="todoBadge" hidden></em></button>
     </div>
     <div class="sub">
       <button class="store shopsbtn" id="shopsChip" type="button" aria-label="Läden dieser Liste" hidden><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v10h16V10M3 10l2-6h14l2 6M3 10h18M9 20v-5h6v5"/></svg><span class="lbl">Läden</span><b id="shopsTxt"></b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
@@ -525,6 +544,8 @@ body.shopmode .sub .store svg:last-child{display:none}
   <div class="sugg" id="sugg" hidden aria-label="Vorschläge"></div>
   </div>
   <p class="hint" id="hint">Beim Tippen erscheinen Vorschläge. Mehrere Artikel gehen in einem Rutsch: „2 Milch 500 g Hack Bananen“<span id="hintPrice">, Preise mit „1,29 €“</span>. In der Liste nach rechts wischen zum Abhaken, nach links zum Löschen.</p>
+
+  <p class="hint" id="hintTodo" hidden>Eine Aufgabe pro Eintrag. Ein Termin geht gleich mit: „Reifen wechseln morgen“, „Müll rausbringen Freitag“, „Steuer bis 31.5.“. Antippen öffnet die Aufgabe, das Kästchen hakt ab.</p>
 
   <div id="freqWrap" hidden>
     <div class="chips-label">Oft gekauft</div>
@@ -666,6 +687,28 @@ const CATS = {
 const DE_CAT_LABELS = {}; for (const c in CATS) DE_CAT_LABELS[c] = CATS[c].l;
 if (EN){ for (const c in EN.cats) if (CATS[c]) CATS[c].l = EN.cats[c]; Object.assign(TYPES, EN.types); }
 const catsOf = type => Object.keys(CATS).filter(c=>CATS[c].t === type);
+/* Grobe Bereiche für die Standard-Ansicht „Bereiche“: Jede Einkaufsliste ist in Supermarkt, Drogerie und Baumarkt aufgeteilt.
+   Im Supermarkt gibt es nur wenige, grobe Bereiche – so landet kaum noch etwas „falsch“. Drogerie und Baumarkt sind nicht unterteilt.
+   Die feinen Kategorien werden weiter im Hintergrund erkannt und nur auf diese Bereiche abgebildet;
+   die genaue Reihenfolge im Laden lernt die App über die einzelnen Artikel (Abhaken, „Einzelne Artikel anpassen“). */
+const GROUPS = {
+  lm: [["g_obst","Obst & Gemüse",["obst"]], ["g_brot","Brot & Backwaren",["brot"]],
+       ["g_kuehl","Kühlregal, Fleisch & Wurst",["kuehl","feinkost","fleisch"]],
+       ["g_vorrat","Vorrat (Nudeln, Konserven, Backen, Frühstück)",["nudeln","backen","gewuerz","konserven","international","fruehstueck"]],
+       ["g_suess","Süßes & Snacks",["suess","knabber"]], ["g_getr","Getränke",["getraenke","alkohol"]],
+       ["g_tk","Tiefkühl",["tk"]], ["g_haus","Haushalt & Sonstiges",["haushalt","drogerie","nonfood","baby","tier","sonst"]]],
+  drog: [["g_drog","Drogerie",null]],
+  bau:  [["g_bau","Baumarkt",null]]
+};
+const GROB_TYPES = Object.keys(GROUPS);
+const GROUP_OF = {};
+for (const t in GROUPS){
+  GROUP_OF[t] = {};
+  for (const g of GROUPS[t]){
+    CATS[g[0]] = {l:(EN && EN.cats[g[0]]) || g[1], t:t + "_g"}; DE_CAT_LABELS[g[0]] = g[1];
+    for (const c of (g[2] || catsOf(t).concat("sonst"))) GROUP_OF[t][c] = g[0];
+  }
+}
 const BUILTIN = [
   {id:"standard",name:"Supermarkt (Standard)",type:"lm",order:["obst", "brot", "kuehl", "feinkost", "fleisch", "nudeln", "backen", "gewuerz", "konserven", "international", "fruehstueck", "suess", "knabber", "getraenke", "alkohol", "drogerie", "haushalt", "baby", "tier", "nonfood", "tk", "sonst"]},
   {id:"aldi",name:"Aldi",type:"lm",order:["obst", "brot", "nudeln", "backen", "gewuerz", "konserven", "international", "fruehstueck", "suess", "knabber", "drogerie", "haushalt", "baby", "tier", "nonfood", "getraenke", "alkohol", "kuehl", "feinkost", "fleisch", "tk", "sonst"]},
@@ -732,7 +775,7 @@ const KW_DE = {
     nudeln:"nudeln pasta spaghetti spaghettini penne fusilli farfalle rigatoni tagliatelle linguine makkaroni maccaroni lasagneplatten lasagneblätter cannelloni tortiglioni conchiglie orecchiette suppennudeln eiernudeln bandnudeln vollkornnudeln hörnchennudeln spirelli reis basmatireis jasminreis langkornreis risottoreis wildreis vollkornreis parboiled-reis kochbeutelreis couscous bulgur quinoa hirse polenta grieß hartweizengrieß linsen rote-linsen berglinsen kartoffelpüree püree kartoffelknödel semmelknödel klöße knödel instant-nudeln fertignudeln buchweizen amaranth graupen",
     backen:"mehl weizenmehl dinkelmehl roggenmehl vollkornmehl zucker puderzucker rohrzucker brauner-zucker vanillezucker gelierzucker hagelzucker kandiszucker backpulver natron trockenhefe speisestärke stärke maisstärke vanille vanilleschote vanilleextrakt backaroma bittermandelaroma backmischung kuchenmischung tortenguss gelatine agar-agar kakaopulver backkakao kuvertüre schokotropfen schokostreusel zuckerstreusel streusel mandeln gemahlene-mandeln mandelblättchen haselnüsse gemahlene-haselnüsse kokosraspeln rosinen sultaninen korinthen marzipan fondant lebensmittelfarbe muffinförmchen zitronat orangeat puddingpulver sahnesteif",
     gewuerz:"salz meersalz jodsalz pfeffer pfefferkörner gewürz gewürze paprikapulver edelsüß rosenscharf currypulver curry zimt muskat muskatnuss kreuzkümmel kümmel chiliflocken cayennepfeffer kurkuma lorbeer lorbeerblätter nelken knoblauchpulver zwiebelpulver oregano kräuter-der-provence italienische-kräuter brühe gemüsebrühe hühnerbrühe rinderbrühe fond bouillon würze flüssigwürze maggi gewürzmischung grillgewürz pizzagewürz gyrosgewürz öl olivenöl rapsöl sonnenblumenöl kokosöl sesamöl leinöl walnussöl kürbiskernöl bratöl speiseöl essig balsamico balsamessig apfelessig weißweinessig kräuteressig essigessenz zitronensaft",
-    konserven:"dose dosen konserve konserven mais bohnen kidneybohnen weiße-bohnen baked-beans kichererbsen erbsen passata tomatenmark gehackte-tomaten dosentomaten pizzatomaten stückige-tomaten tomatensauce tomatensoße soße sauce saucen bratensoße bratensauce hollandaise sauce-hollandaise ketchup tomatenketchup mayo mayonnaise remoulade senf mostrich grillsauce barbecuesauce bbq-sauce currysauce knoblauchsauce pesto thunfisch sardinen ölsardinen fischkonserve heringsfilets fertiggericht fertiggerichte suppe suppen eintopf ravioli sauerkraut gewürzgurken essiggurken cornichons oliven kapern rote-bete-glas apfelmus kompott fruchtcocktail champignons-dose fix tütensuppe instantsuppe kartoffelsuppe tomatensuppe gulaschsuppe linsensuppe erbsensuppe würstchen-im-glas dosenbrot ajvar salatsauce dressing salatdressing",
+    konserven:"dose dosen konserve konserven mais bohnen kidneybohnen weiße-bohnen baked-beans kichererbsen erbsen passata tomatenmark gehackte-tomaten passierte-tomaten geschälte-tomaten tomaten-dose tomaten-aus-der-dose dosentomaten pizzatomaten stückige-tomaten tomatensauce tomatensoße soße sauce saucen bratensoße bratensauce hollandaise sauce-hollandaise ketchup tomatenketchup mayo mayonnaise remoulade senf mostrich grillsauce barbecuesauce bbq-sauce currysauce knoblauchsauce pesto thunfisch sardinen ölsardinen fischkonserve heringsfilets fertiggericht fertiggerichte suppe suppen eintopf ravioli sauerkraut gewürzgurken essiggurken cornichons oliven kapern rote-bete-glas apfelmus kompott fruchtcocktail champignons-dose fix tütensuppe instantsuppe kartoffelsuppe tomatensuppe gulaschsuppe linsensuppe erbsensuppe würstchen-im-glas dosenbrot ajvar salatsauce dressing salatdressing",
     international:"sojasauce sojasoße teriyaki sriracha sweet-chili chilisauce fischsauce austernsauce hoisin kokosmilch kokoscreme currypaste reisnudeln mie-nudeln mienudeln udon ramen sushireis nori noriblätter wasabi sushi-ingwer tortilla-chips taco tacos taco-schalen salsa guacamole jalapeños enchilada fajita tahini erdnusssauce frühlingsrollenteig reispapier glasnudeln kimchi miso misopaste",
     fruehstueck:"müsli knuspermüsli granola cornflakes frühstücksflocken cerealien haferflocken porridge marmelade konfitüre erdbeermarmelade aprikosenmarmelade gelee honig nutella nussnougatcreme schokocreme erdnussbutter ahornsirup agavendicksaft kaffee kaffeebohnen bohnenkaffee espresso espressobohnen cappuccino kaffeepads pads kaffeekapseln kapseln instantkaffee löslicher-kaffee filterkaffee tee schwarztee grüntee pfefferminztee kamillentee früchtetee kräutertee teebeutel rooibos chai kakao trinkschokolade kaffeesahne kondensmilch kaffeeweißer milchpulver",
     suess:"schokolade schoki tafelschokolade vollmilchschokolade zartbitterschokolade pralinen schokoriegel riegel müsliriegel kinderschokolade gummibärchen fruchtgummi weingummi lakritz bonbons kaubonbons lutscher kaugummi süßigkeiten süßes kekse plätzchen butterkekse leibniz waffeln löffelbiskuit spekulatius lebkuchen dominosteine marshmallows schaumküsse dickmanns smarties haribo ostereier schokohasen schokoweihnachtsmann adventskalender oreo prinzenrolle cookies biskuits",
@@ -1131,6 +1174,7 @@ showPrices = lsGet("prices", false) === true;
 showIcons = lsGet("icons", false) === true;   // standardmäßig aus
 
 let storeId = lsGet("store","standard");
+let itemPos = lsGet("itempos", {});                      // {marktId: {artikelname: {a: Bereich davor, f: Anteil}}}
 
 /* ---------- Mehrere Listen ----------
    Jede Liste hat eigene Artikel und merkt sich ihren Markt. Die erste Liste ("main")
@@ -1228,7 +1272,29 @@ function fixOrder(o, type){
   for (const c of catsOf(type).concat("sonst")) if (!out.includes(c)) out.push(c);
   return out;
 }
-function storeById(id){ return storeList().find(s=>s.id===id) || null; }
+function storeById(id){
+  if (typeof id === "string" && id.startsWith("g.")){ const b = storeList().find(s=>s.id === id.slice(2)); return b ? coarseOf(b) : null; }
+  return storeList().find(s=>s.id===id) || null;
+}
+/* Grobe Fassung eines Markts („g.rewe“): gleiche Art, aber nur die groben Bereiche. Ihre Reihenfolge ergibt sich
+   aus der Reihenfolge der feinen Kategorien dieses Markts (bei Aldi z. B. Kühlregal hinten) und lässt sich eigens ändern. */
+let coarseMemo = {key:null, map:new Map()};
+function grobOrder(base){
+  const pos = g=>{ let m = 999; for (const c of (g[2] || catsOf(base.type))){ const ix = base.order.indexOf(c); if (ix >= 0 && ix < m) m = ix; } return m; };
+  return GROUPS[base.type].slice().sort((a, b)=>pos(a) - pos(b)).map(g=>g[0]);
+}
+function coarseOf(base){
+  if (!base || base.coarse || !GROUPS[base.type]) return base;
+  storeList();
+  if (coarseMemo.key !== storeMemo.key) coarseMemo = {key:storeMemo.key, map:new Map()};
+  let c = coarseMemo.map.get(base.id); if (c) return c;
+  const id = "g." + base.id, saved = state.stores[id], def = grobOrder(base);
+  let order = def;
+  if (saved && Array.isArray(saved.order)){ order = saved.order.filter(k=>def.includes(k)); for (const k of def) if (!order.includes(k)) order.push(k); }
+  c = {id, base:base.id, name:base.name, type:base.type, coarse:true, builtin:true, edited:!!saved, order};
+  coarseMemo.map.set(base.id, c);
+  return c;
+}
 /* Läden einer Liste „Nach Läden“:
    - selbst gewählte Läden (z. B. Rewe, OBI) in deiner Reihenfolge
    - dazu automatisch je Markt-Art ein allgemeiner Laden („Supermarkt“, „Baumarkt“ …), solange du für diese Art keinen gewählt hast.
@@ -1236,12 +1302,26 @@ function storeById(id){ return storeList().find(s=>s.id===id) || null; }
 const AUTO_TYPES = ["lm","drog","bau","getr","apo","tierb","moebel","elek","garten"];
 const AUTO_STD = {lm:"standard", drog:"drog_std", bau:"bau_std", getr:"getr_std", apo:"apo_std", tierb:"tier_std", moebel:"moebel_std", elek:"elek_std", garten:"garten_std"};
 const TYPE_ONE = EN ? EN.typeOne : {lm:"Supermarkt", drog:"Drogerie", bau:"Baumarkt", getr:"Getränkemarkt", apo:"Apotheke", tierb:"Tierbedarf", moebel:"Möbelhaus", elek:"Elektronikmarkt", rest:"Restposten", intl:"Asia-Markt", garten:"Gartencenter", wmarkt:"Wochenmarkt"};
-function routeShops(){ const c = chosenShops(), u = usedShops(); const out = c.concat(u.filter(s=>!c.some(x=>x.id === s.id))); return out.length ? out : [listShops()[0]]; }
+function routeShops(){
+  if (viewOf() === "multi" && curList().grob){         // Bereiche: gewählte Märkte und Abschnitte, in denen gerade etwas steht
+    const ls = listShops(), u = new Set(usedShops().map(x=>x.id)), out = ls.filter(x=>!x.auto || u.has(x.id));
+    return out.length ? out : [ls[0]];
+  }
+  const c = chosenShops(), u = usedShops(); const out = c.concat(u.filter(s=>!c.some(x=>x.id === s.id))); return out.length ? out : [listShops()[0]]; }
 function chosenShops(l){ l = l || curList(); return (l.shops || []).map(storeById).filter(Boolean); }
 function listShops(l){
   l = l || curList();
   const chosen = chosenShops(l);
   if (viewOf(l) !== "multi") return chosen.length ? chosen : [currentStore()];
+  if (l.grob){
+    // Bereiche: immer Supermarkt, Drogerie, Baumarkt (gewählte Märkte dieser Arten ersetzen die allgemeinen), dazu weitere gewählte Läden
+    const out = GROB_TYPES.map(t=>{
+      const c = chosen.find(s=>s.type === t);
+      const g = coarseOf(c || storeById(AUTO_STD[t]));
+      return c ? g : Object.assign({}, g, {name:TYPE_ONE[t], auto:true});
+    });
+    return out.concat(chosen.filter(s=>!GROB_TYPES.includes(s.type)));
+  }
   const have = new Set(chosen.map(s=>s.type));
   const autos = AUTO_TYPES.filter(t=>!have.has(t)).map(t=>{ const b = storeById(AUTO_STD[t]); return b && Object.assign({}, b, {name:TYPE_ONE[t], auto:true}); }).filter(Boolean);
   return chosen.concat(autos);
@@ -1284,10 +1364,12 @@ function shopFor(i, stores){
   // Ausnahme Drogerie-Artikel: Shampoo, Zahnpasta & Co. kommen in die Drogerie (der Supermarkt bekommt dafür keine eigene Rubrik).
   // Selbst gewählte Läden (z. B. dm) bekommen ohnehin alles aus ihrem Sortiment.
   const lmc = stores.some(s=>s.auto && s.type !== "lm") ? scoreCat(i.name, "lm", true) : [null, 0];
-  const lmKnows = lmc[1] > 0 && lmc[0] !== "drogerie";
+  const drogOnly = lmc[0] === "drogerie" || lmc[0] === "baby";      // Drogerie- und Baby-Artikel (Windeln, Babybrei …) gibt es nicht im Supermarkt-Abschnitt
+  const lmKnows = lmc[1] > 0 && !drogOnly;
+  if (drogOnly){ const d = stores.find(x=>x.type === "drog"); if (d) return d; }
   for (const s of stores){
     if (s.auto && s.type !== "lm" && lmKnows) continue;
-    if (s.auto && lmc[0] === "drogerie" && s.type !== "lm" && s.type !== "drog") continue;   // Drogerie-Artikel nicht in Apotheke & Co.
+    if (s.auto && drogOnly && s.type !== "lm" && s.type !== "drog") continue;   // Drogerie-Artikel nicht in Apotheke & Co.
     const [c, sc] = scoreCat(i.name, s.type, true);      // Ladenwahl nach Wortschatz; gemerkte Kategorien zählen hier nicht
     if (!sc) continue;
     const v = sc + (TYPE_BIAS[s.type] || 0) - (SIDE.has(c) ? 5 : 0) - (s.auto ? 1 : 0);   // bei Gleichstand gewinnt der selbst gewählte Laden
@@ -1299,6 +1381,14 @@ function shopFor(i, stores){
 /* Kategorie eines Artikels im aktuellen Markt (passt die gespeicherte nicht zur Markt-Art, neu erkennen) */
 function catIn(i, st){
   st = st || currentStore();
+  if (st.coarse){                                     // grober Bereich: selbst gewählter Bereich > gelernter > aus der feinen Kategorie
+    const gt = st.type + "_g";
+    if (CATS[i.cat] && CATS[i.cat].t === gt) return i.cat;
+    const f = state.freq[String(i.name).toLowerCase()];
+    if (f && f.cats && f.cats[gt] && CATS[f.cats[gt]]) return f.cats[gt];
+    const fine = (CATS[i.cat] && i.cat !== "sonst" && CATS[i.cat].t === st.type) ? i.cat : guessCat(i.name, st.type);
+    return GROUP_OF[st.type][fine] || st.order[st.order.length - 1];
+  }
   return (CATS[i.cat] && i.cat !== "sonst" && CATS[i.cat].t === st.type) ? i.cat : guessCat(i.name, st.type);   // „Sonstiges“ je Laden neu prüfen
 }
 function currentStore(){ const l = storeList(); return l.find(s=>s.id===storeId) || l[0]; }
@@ -1308,6 +1398,36 @@ function setStore(id){
   noteRecent(id); render();
 }
 function noteRecent(id){ lsSet("recentStores", [id].concat(lsGet("recentStores", []).filter(x=>x!==id)).slice(0, 6)); }
+
+/* Art einer Liste: "grob" = Bereiche (Standard), "cat" = feine Kategorien eines Markts, "multi" = nach Läden (fein),
+   "simple" = einfach untereinander, "todo" = To-do-Liste */
+function kindOf(l){ l = l || curList(); if (l.todo) return "todo"; const v = viewOf(l); return v === "multi" && l.grob ? "grob" : v; }
+function setKind(l, k){
+  delete l.simple;
+  if (k === "grob" || k === "multi"){
+    if (!l.shops){ const st = l.store && storeById(l.store); l.shops = st && l.store !== "standard" && (k === "multi" || st.type === "lm") ? [l.store] : []; }
+    l.view = "multi";
+    if (k === "grob") l.grob = true; else delete l.grob;
+  } else { l.view = k; delete l.grob; }
+}
+/* Neue Struktur (v41): Einkaufslisten einmalig auf „Bereiche“ umstellen. Gelernte Plätze einzelner Artikel ziehen mit um.
+   Zurückstellen geht jederzeit unter Einstellungen → Ansicht. */
+if (!lsGet("grobMig", false)){
+  for (const l of lists){
+    if (l.todo || l.grob) continue;
+    const v = viewOf(l), st = l.store && storeById(l.store);
+    if (v === "multi" || (v === "cat" && (!st || st.type === "lm"))) setKind(l, "grob");
+  }
+  for (const sid of Object.keys(itemPos)){
+    const b = storeById(sid); if (!b || !GROUPS[b.type] || itemPos["g." + sid]) continue;
+    const m = {};
+    for (const [n, v] of Object.entries(itemPos[sid])){
+      if (v && typeof v === "object" && typeof v.f === "number") m[n] = {a: v.a == null ? null : (GROUP_OF[b.type][v.a] || null), f:v.f};
+    }
+    if (Object.keys(m).length) itemPos["g." + sid] = m;
+  }
+  lsSet("itempos", itemPos); lsSet("grobMig", true); saveLists();
+}
 
 /* ---------- Marktwahl: erst die Art, dann der Name ----------
    Gängige Arten und Ketten stehen oben, der Rest klappt bei Bedarf auf. */
@@ -1371,7 +1491,7 @@ function openStorePicker(opt){
 /* ---------- Einzelne Artikel im Laufweg ----------
    Grundlage sind die Bereiche (Kategorien): Bereich Nr. k belegt die Plätze k bis k+1, seine Artikel stehen bei k+0,5.
    Einzelne Artikel können je Markt einen eigenen Platz bekommen (z. B. Eier gleich nach Obst, obwohl Milch ganz hinten steht). */
-let itemPos = lsGet("itempos", {});                      // {marktId: {artikelname: {a: Bereich davor, f: Anteil}}}
+/* itemPos: {marktId: {artikelname: {a: Bereich davor, f: Anteil}}} – weiter oben geladen */
 function posMap(st){ return (st && itemPos[st.id]) || {}; }
 function savePos(st, map){ if (Object.keys(map).length) itemPos[st.id] = map; else delete itemPos[st.id]; lsSet("itempos", itemPos); }
 /* Platz relativ zu einem Bereich speichern – so bleibt er richtig, auch wenn du die Bereiche später umsortierst */
@@ -1391,12 +1511,23 @@ function effPos(i, st){
   const p = pinAbs(st, posMap(st)[i.name.toLowerCase()]);
   if (typeof p === "number") return p;
   const k = st.order.indexOf(catIn(i, st));
+  if (k >= 0 && st.coarse){
+    // grober Bereich: ungelernte Artikel nach der feinen Reihenfolge des Markts verteilen (Fleisch, Milch & Käse … stehen im Laden ja nicht am selben Fleck).
+    // Gelernte Plätze einzelner Artikel (Abhaken → „Einzelne Artikel anpassen“) gehen immer vor.
+    const base = storeById(st.base);
+    if (base){
+      const fine = (CATS[i.cat] && CATS[i.cat].t === st.type && i.cat !== "sonst") ? i.cat : guessCat(i.name, st.type);
+      const ix = base.order.indexOf(fine);
+      if (ix >= 0) return k + 0.05 + 0.9 * ix / base.order.length;
+    }
+  }
   return (k < 0 ? st.order.length : k) + 0.5;
 }
 function sortForStore(list, st){ return list.map(i=>[effPos(i, st), i]).sort((a, b)=>a[0] - b[0] || (a[1].t || 0) - (b[1].t || 0)).map(x=>x[1]); }
 /* Liste in Laufweg-Reihenfolge; eine Überschrift, sobald der Bereich wechselt. Im Einkaufsmodus ohne Überschriften. */
 function sectionsHtml(items, st){
   const sorted = sortForStore(items, st);
+  if (st.order.length < 2) return sorted.length ? `<ul class="items${shopOn ? " flat" : ""}">${sorted.map(i=>rowHtml(i, catIn(i, st))).join("")}</ul>` : "";   // Drogerie/Baumarkt: ohne Unterteilung
   if (shopOn) return sorted.length ? `<ul class="items flat">${sorted.map(i=>rowHtml(i, catIn(i, st))).join("")}</ul>` : "";
   let html = "", run = [], rc = null;
   const flush = ()=>{ if (run.length) html += `<section class="aisle"><div class="sign"><div class="name">${esc(CATS[rc].l)}</div><div class="count">${run.length}</div></div><ul class="items">${run.map(i=>rowHtml(i, rc)).join("")}</ul></section>`; run = []; };
@@ -1625,16 +1756,35 @@ function render(){
   } else $("sumLine").hidden = true;
   $("progBar").style.width = total ? (done.length/total*100)+"%" : "0";
 
+  applyMode();
   let html = "";
+  const todo = isTodo();
+  $("hint").hidden = todo || !!total; $("hintTodo").hidden = !todo || !!total;
   const view = viewOf(), simple = view === "simple", multi = view === "multi";
   // „Weg anpassen“ im Wagen: wenn der Weg abweicht, die Frage aber noch nicht in der Liste steht (noch nicht alles abgehakt)
   const tripBtn = (!simple && done.length > 1 && pendingTrips().some(storeHasOpen)) ? `<button class="btn ghost" type="button" data-act="tripreview">Weg anpassen</button>` : "";
-  $("storeChip").hidden = simple || multi;               // einfache Liste: kein Markt nötig
+  $("storeChip").hidden = simple || multi || todo;               // einfache Liste: kein Markt nötig
   $("shopsChip").hidden = !multi;
   if (multi) $("shopsTxt").textContent = shopsText();
-  if (!total){
+  if (!total && todo){
+    html = `<div class="empty"><strong>Keine Aufgaben</strong>Tippe oben ein, was zu tun ist – mit Termin z. B. „Reifen wechseln morgen“.</div>`;
+  } else if (todo){
+    // To-dos: nach Fälligkeit gruppiert; ohne Termine einfach untereinander
+    const bucket = i=>{ if (!i.due) return "none"; const n = dueDiff(i.due); return n < 0 ? "over" : n === 0 ? "today" : n === 1 ? "tom" : n < 7 ? "week" : "later"; };
+    const B = [["over", "Überfällig"], ["today", "Heute"], ["tom", "Morgen"], ["week", "Diese Woche"], ["later", "Später"], ["none", "Ohne Termin"]];
+    const sorted = open.sort((a, b)=>(a.due || "9999").localeCompare(b.due || "9999") || (a.t || 0) - (b.t || 0));
+    const used = B.filter(([k])=>sorted.some(i=>bucket(i) === k));
+    if (used.length === 1 && used[0][0] === "none") html += `<ul class="items">${sorted.map(rowHtml).join("")}</ul>`;
+    else for (const [k, lbl] of used){ const g = sorted.filter(i=>bucket(i) === k); html += `<section class="aisle todo-sec ${k}"><div class="sign"><div class="name">${lbl}</div><div class="count">${g.length}</div></div><ul class="items">${g.map(rowHtml).join("")}</ul></section>`; }
+    if (!open.length) html += `<div class="allgood"><span>Alles erledigt!</span></div>`;
+    if (done.length){
+      done.sort((a,b)=>(b.dt||0)-(a.dt||0));
+      html += `<section class="cart"><div class="cart-head"><h2>Erledigt · ${done.length}</h2><div class="cart-btns"><button class="btn ghost" type="button" data-act="cleardone">Erledigte entfernen</button></div></div><ul class="items" style="margin-top:8px">${done.map(rowHtml).join("")}</ul></section>`;
+    }
+  } else if (!total){
     html = `<div class="empty"><strong>Noch nichts auf dem Zettel</strong>${simple
       ? "Tippe oben ein, was fehlt. Alles steht einfach untereinander."
+      : curList().grob ? "Tippe oben ein, was fehlt. Die Artikel landen automatisch bei Supermarkt, Drogerie oder Baumarkt."
       : "Tippe oben ein, was fehlt. Die Artikel sortieren sich automatisch nach Kategorie."}</div>`;
   } else if (multi){
     // Nach Läden: erst der Laden, darin die Kategorien in dessen Reihenfolge
@@ -1714,11 +1864,137 @@ function itemIcon(i, cat){
 }
 function rowHtml(i, cat){
   const lt = lineTotal(i);
-  const icon = showIcons ? `<span class="iico" aria-hidden="true">${itemIcon(i, cat)}</span>` : "";
+  const icon = showIcons && !i.due && !curList().todo ? `<span class="iico" aria-hidden="true">${itemIcon(i, cat)}</span>` : "";
   return `<li class="${i.done?"done":""}${justToggled===i.id?" pop":""}" data-id="${esc(i.id)}">
     <div class="sw-bg" aria-hidden="true"><span class="sw-l">${CHECK}${i.done ? "Zurück" : "Abhaken"}</span><span class="sw-r">Löschen<svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12.5A1.5 1.5 0 0 0 8.5 21h7a1.5 1.5 0 0 0 1.5-1.5L18 7M9 7V4h6v3"/></svg></span></div>
-    <div class="rowin"><button class="tick" type="button" data-act="toggle" aria-pressed="${i.done?"true":"false"}"><span class="box">${CHECK}</span>${icon}<span class="label" translate="no"><span translate="no">${esc(i.name)}</span>${i.by && curList().share && i.by !== myName() ? `<small class="iby">${esc(i.by)}</small>` : ""}${i.note?`<small class="inote">${esc(i.note)}</small>`:""}</span>${i.qty?`<span class="qty">${esc(i.qty)}</span>`:""}${lt?`<span class="price">${fmtEUR(lt)}</span>`:""}</button><button class="more" type="button" data-act="edit" aria-label="${esc(i.name)} bearbeiten">⋯</button></div>
+    <div class="rowin"><button class="tick" type="button" data-act="toggle" aria-pressed="${i.done?"true":"false"}"><span class="box">${CHECK}</span>${icon}<span class="label" translate="no"><span translate="no">${esc(i.name)}</span>${i.by && curList().share && i.by !== myName() ? `<small class="iby">${esc(i.by)}</small>` : ""}${i.note?`<small class="inote">${esc(i.note)}</small>`:""}</span>${i.qty?`<span class="qty">${esc(i.qty)}</span>`:""}${i.due ? dueChip(i) : ""}${lt?`<span class="price">${fmtEUR(lt)}</span>`:""}</button><button class="more" type="button" data-act="edit" aria-label="${esc(i.name)} bearbeiten">⋯</button></div>
   </li>`;
+}
+
+/* ---------- To-dos ----------
+   Eigene Listen (Liste mit todo:true, intern eine einfache Liste). Aufgaben haben optional ein Fälligkeitsdatum (due: "JJJJ-MM-TT").
+   Ein Termin kann gleich mit eingetippt werden: „Reifen wechseln morgen“, „Müll Freitag“, „Steuer bis 31.5.“, „in 3 Tagen“. */
+const isTodo = ()=>!!curList().todo;
+const pad2 = n=>String(n).padStart(2, "0");
+const ymd = d=>`${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+const dayStart = d=>new Date(d.getFullYear(), d.getMonth(), d.getDate());
+function inDays(n){ const d = dayStart(new Date()); d.setDate(d.getDate() + n); return ymd(d); }
+function dueDiff(due){ const [y, m, d] = String(due).split("-").map(Number); return Math.round((new Date(y, m - 1, d) - dayStart(new Date())) / 864e5); }
+function dueDate(due){ const [y, m, d] = String(due).split("-").map(Number); return new Date(y, m - 1, d); }
+function dueText(due){
+  const n = dueDiff(due);
+  if (n === 0) return EN ? "today" : "heute";
+  if (n === 1) return EN ? "tomorrow" : "morgen";
+  if (n === -1) return EN ? "yesterday" : "gestern";
+  if (n < -1) return EN ? `${-n} days overdue` : `seit ${-n} Tagen`;
+  const d = dueDate(due);
+  return d.toLocaleDateString(LOCALE, n < 7 ? {weekday:"short", day:"numeric", month:"numeric"} : {day:"numeric", month:"numeric", year: d.getFullYear() !== new Date().getFullYear() ? "2-digit" : undefined});
+}
+function dueChip(i){ const n = dueDiff(i.due); return `<span class="due${i.done ? "" : n < 0 ? " over" : n === 0 ? " today" : ""}" translate="no">${esc(dueText(i.due))}</span>`; }
+const WEEKDAYS = EN ? ["sunday","monday","tuesday","wednesday","thursday","friday","saturday"] : ["sonntag","montag","dienstag","mittwoch","donnerstag","freitag","samstag"];
+const nextWeekday = wd=>{ const n = (wd - new Date().getDay() + 7) % 7; return n === 0 ? 7 : n; };
+function parseDue(raw){
+  const W = src=>new RegExp("(?:^|\\s)(?:" + src + ")(?=$|[\\s.,!?])", "i");
+  const rules = EN ? [
+    [W("(?:by |on )?(?:the )?day after tomorrow"), ()=>2], [W("(?:by |due )?today|tonight"), ()=>0], [W("(?:by |due )?tomorrow"), ()=>1],
+    [W("next week"), ()=>nextWeekday(1)], [W("in (\\d{1,3}) days?"), m=>+m[1]], [W("in a week"), ()=>7],
+    [W("(?:by |on |next )?(" + WEEKDAYS.join("|") + ")"), m=>nextWeekday(WEEKDAYS.indexOf(m[1].toLowerCase()))],
+    [W("(?:by |on )?(\\d{4})-(\\d{1,2})-(\\d{1,2})"), m=>[+m[1], +m[2], +m[3]]]
+  ] : [
+    [W("(?:bis )?übermorgen"), ()=>2], [W("(?:bis )?heute(?: abend)?"), ()=>0], [W("(?:bis )?morgen"), ()=>1],
+    [W("(?:bis )?nächste woche"), ()=>nextWeekday(1)], [W("in (\\d{1,3}) tagen?"), m=>+m[1]], [W("in einer woche"), ()=>7],
+    [W("(?:am |bis |bis zum |nächsten |kommenden )?(" + WEEKDAYS.join("|") + ")"), m=>nextWeekday(WEEKDAYS.indexOf(m[1].toLowerCase()))],
+    [W("(?:am |bis |bis zum |zum )?(\\d{1,2})\\.(\\d{1,2})\\.(\\d{2,4})?"), m=>{
+      const now = new Date(); let y = m[3] ? +m[3] : now.getFullYear(); if (y < 100) y += 2000;
+      if (!m[3] && new Date(y, +m[2] - 1, +m[1]) < dayStart(now)) y++;          // „31.1.“ im Februar → nächstes Jahr
+      return [y, +m[2], +m[1]];
+    }]
+  ];
+  for (const [re, f] of rules){
+    const m = raw.match(re); if (!m) continue;
+    const v = f(m);
+    let due;
+    if (Array.isArray(v)){ const d = new Date(v[0], v[1] - 1, v[2]); if (isNaN(d) || d.getDate() !== v[2]) continue; due = ymd(d); }
+    else due = inDays(v);
+    const text = (raw.slice(0, m.index) + " " + raw.slice(m.index + m[0].length)).replace(/\s+/g, " ").replace(/^[\s,–-]+|[\s,–-]+$/g, "");
+    return {text: text || raw.trim(), due};
+  }
+  return {text:raw.trim(), due:null};
+}
+function addTodos(text){
+  const parts = String(text).split(/[;\n]+/).map(x=>x.trim()).filter(Boolean);
+  const now = Date.now(), msgs = [];
+  parts.forEach((raw, ix)=>{
+    const {text:t, due} = parseDue(raw);
+    const name = t.charAt(0).toUpperCase() + t.slice(1);
+    const ex = Object.values(state.items).find(v=>!v.done && v.name.toLowerCase() === name.toLowerCase());
+    if (ex){ msgs.push(EN ? `“${name}” is already on the list` : `„${name}“ steht schon drauf`); return; }
+    const item = {name, done:false, t:now + ix};
+    if (due) item.due = due;
+    if (curList().share && myName()) item.by = myName().slice(0, 30);
+    api.setItem(newId(), item);
+    if (due) msgs.push(EN ? `${name}: due ${dueText(due)}` : `${name}: fällig ${dueText(due)}`);
+  });
+  if (msgs.length){ const t = msgs.join(" · "); toast(/[.!?]$/.test(t) ? t : t + "."); }
+}
+/* fällige (heute oder überfällige) offene Aufgaben einer To-do-Liste */
+function todoDueCount(lid){ return Object.values(itemsOf(lid)).filter(i=>!i.done && i.due && dueDiff(i.due) <= 0).length; }
+/* Umschalten oben: Einkauf ↔ To-dos. Öffnet die zuletzt benutzte Liste des Bereichs (legt beim ersten Mal „To-dos“ an). */
+function switchMode(m){
+  const want = m === "todo";
+  if (isTodo() === want) return;
+  const last = lsGet(want ? "lastTodo" : "lastShop", "");
+  let l = lists.find(x=>x.id === last && !!x.todo === want) || lists.find(x=>!!x.todo === want);
+  if (!l){
+    l = want ? {id:"l" + newId(), name:"To-dos", view:"simple", todo:true} : {id:"l" + newId(), name:EN ? "Shopping list" : "Einkaufsliste", store:"standard"};
+    if (!want) setKind(l, "grob");
+    lists.push(l); saveLists();
+    if (want) toast("Deine To-do-Liste ist angelegt. Tippe oben ein, was zu tun ist.");
+  }
+  if (shopOn) setShopMode(false, true);
+  const sg = $("sugg"); sg.hidden = true; sg.innerHTML = "";
+  switchList(l.id);
+}
+$("modeTabs").addEventListener("click", e=>{ const b = e.target.closest("[data-mode]"); if (b) switchMode(b.dataset.mode); });
+function applyMode(){
+  const td = isTodo();
+  document.body.classList.toggle("todo", td);
+  document.querySelectorAll("#modeTabs [data-mode]").forEach(b=>b.setAttribute("aria-selected", (b.dataset.mode === "todo") === td ? "true" : "false"));
+  const inp = $("addInput");
+  if (!inp.classList.contains("listening")){
+    const ph = td ? "Aufgabe hinzufügen" : "Artikel hinzufügen";
+    if (inp.dataset.ph !== ph){ inp.dataset.ph = ph; inp.placeholder = ph; inp.setAttribute("aria-label", td ? "Aufgabe hinzufügen" : "Artikel hinzufügen oder suchen"); }
+  }
+  const due = lists.filter(l=>l.todo).reduce((a, l)=>a + todoDueCount(l.id), 0);
+  const bd = $("todoBadge"); bd.hidden = !due; bd.textContent = due;
+  bd.title = due ? (EN ? `${due} due today or overdue` : `${due} heute fällig oder überfällig`) : "";
+}
+function openTodoEdit(id){
+  const it = state.items[id]; if (!it) return;
+  openSheet(`<h3>Aufgabe bearbeiten</h3>
+    <div class="field"><label for="tName">Aufgabe</label><input id="tName" type="text" value="${esc(it.name)}" enterkeyhint="done"></div>
+    <div class="field"><label for="tDue">Fällig am (optional)</label><input id="tDue" type="date" value="${esc(it.due || "")}"></div>
+    <div class="chips duechips" id="tQuick">
+      <button class="chip" type="button" data-q="0">Heute</button><button class="chip" type="button" data-q="1">Morgen</button>
+      <button class="chip" type="button" data-q="w">Nächste Woche</button><button class="chip" type="button" data-q="x">Kein Datum</button>
+    </div>
+    <div class="field"><label for="tNote">Notiz (optional)</label><input id="tNote" type="text" value="${esc(it.note || "")}" enterkeyhint="done" placeholder="z. B. Telefonnummer, Details"></div>
+    ${it.by && curList().share ? `<p class="note">Eingetragen von <span translate="no">${esc(it.by)}</span></p>` : ""}
+    <div class="row"><button class="btn" type="button" id="tSave" data-enter>Speichern</button><button class="btn danger" type="button" id="tDel">Löschen</button></div>`);
+  $("tQuick").onclick = e=>{
+    const b = e.target.closest("[data-q]"); if (!b) return;
+    const q = b.dataset.q;
+    $("tDue").value = q === "x" ? "" : q === "w" ? inDays(nextWeekday(1)) : inDays(+q);
+  };
+  $("tSave").onclick = ()=>{
+    const name = $("tName").value.trim() || it.name;
+    const patch = {name, note:$("tNote").value.trim()};
+    const d = $("tDue").value;
+    if (/^\d{4}-\d{2}-\d{2}$/.test(d)) patch.due = d; else delete it.due;
+    api.updateItem(id, patch);
+    closeSheet();
+  };
+  $("tDel").onclick = ()=>{ closeSheet(); deleteItem(id); };
 }
 
 /* ---------- Mengen zusammenzählen ----------
@@ -1874,6 +2150,7 @@ function chainTargetList(p){
   return best;
 }
 function addFromText(text){
+  if (isTodo()) return addTodos(text);
   const parts = splitItems(text).map(parse).filter(p=>p && p.name);
   if (!parts.length) return;
   const away = new Map(), here = [];
@@ -1909,7 +2186,7 @@ function suggQuery(){
 function showSugg(){
   const box = $("sugg");
   const {query} = suggQuery();
-  if (query.length < 2){ box.hidden = true; box.innerHTML = ""; return; }
+  if (query.length < 2 || isTodo()){ box.hidden = true; box.innerHTML = ""; return; }
   const onList = new Set(Object.values(state.items).filter(i=>!i.done).map(i=>i.name.toLowerCase()));
   const known = new Map();
   for (const [k,v] of Object.entries(state.freq)) known.set(k, {name: v.name || cap(k), n: v.n || 0});
@@ -2021,6 +2298,10 @@ function buildExport(){
   const open = Object.values(state.items).filter(i=>!i.done);
   const d = new Date();
   const line = i=>`• ${i.qty?i.qty+" ":""}${i.name}${showPrices && typeof i.price === "number" ? " " + fmtPrice(i.price) : ""}${i.note?" ("+i.note+")":""}`;
+  if (isTodo()){
+    const out = `${EN ? "✅ To-dos" : "✅ To-dos"} (${curList().name}) · ${d.toLocaleDateString(LOCALE)}\n\n` + open.sort((a,b)=>(a.due || "9999").localeCompare(b.due || "9999") || (a.t||0)-(b.t||0)).map(i=>`• ${i.name}${i.due ? ` (${dueDate(i.due).toLocaleDateString(LOCALE)})` : ""}${i.note ? " – " + i.note : ""}`).join("\n");
+    return {text:out.trim(), count:open.length};
+  }
   if (viewOf() === "simple"){
     const out = `${EXPORT_HEAD} (${curList().name}) · ${d.toLocaleDateString(LOCALE)}\n\n` + open.sort((a,b)=>(a.t||0)-(b.t||0)).map(line).join("\n");
     return {text:out.trim(), count:open.length};
@@ -2109,7 +2390,7 @@ function doSend(){
 
 /* Erkennt exportierte Listen und auch frei getippte Nachrichten wie "Milch, Eier und 2 Gurken" */
 const CAT_BY_LABEL = {"nudeln, reis & backzutaten":null, "süßes & snacks":null};   // ältere, gröbere Überschriften: Artikel neu einsortieren
-for (const c in CATS){ CAT_BY_LABEL[CATS[c].l.toLowerCase()] = c; CAT_BY_LABEL[DE_CAT_LABELS[c].toLowerCase()] = c; }
+for (const c in CATS){ if (/_g$/.test(CATS[c].t)) continue; CAT_BY_LABEL[CATS[c].l.toLowerCase()] = c; CAT_BY_LABEL[DE_CAT_LABELS[c].toLowerCase()] = c; }
 if (window.I18N_EN) for (const c in window.I18N_EN.cats) if (CATS[c]) CAT_BY_LABEL[window.I18N_EN.cats[c].toLowerCase()] = c;   // Listen aus der jeweils anderen Sprache verstehen
 function parseImport(text){
   const out = []; const seen = new Set();
@@ -2311,21 +2592,41 @@ async function endShopMode(){
 $("shopBtn").addEventListener("click", ()=>shopOn ? endShopMode() : setShopMode(true));
 $("shopEnd").addEventListener("click", endShopMode);
 applyShopBtn();
-if (shopCfg && lsGet("shopmode", false) === true) setShopMode(true);   // war beim Schließen an: weiter einkaufen
+if (shopCfg && lsGet("shopmode", false) === true && !isTodo()) setShopMode(true);   // war beim Schließen an: weiter einkaufen
 
 /* ---------- Sheets ---------- */
 let sheetCleanup = null; // läuft bei jedem Schließen (z. B. Kamera ausschalten)
+/* Zurück-Taste (Handy): Ein offenes Fenster bekommt einen eigenen Eintrag im Verlauf.
+   „Zurück“ schließt dann nur das Fenster statt der App. Wird das Fenster anders geschlossen, verschwindet der Eintrag wieder. */
+let sheetHist = false, ignorePop = 0, leaving = false;
+function reloadApp(){ leaving = true; location.reload(); }      // beim Neuladen den Verlauf nicht mehr anfassen
+const sheetIsOpen = ()=>!!$("sheetRoot").firstChild;
+window.addEventListener("popstate", ()=>{
+  if (ignorePop){ ignorePop--; return; }
+  if (sheetHist){ sheetHist = false; if (sheetIsOpen()) closeSheet(); }
+});
 function openSheet(inner, onClose){
   runSheetCleanup();
   $("sheetRoot").innerHTML = `<div class="backdrop" data-close></div><div class="sheet" role="dialog" aria-modal="true"><div class="in">${inner}</div></div>`;
   sheetCleanup = onClose || null;
   const root = $("sheetRoot");
   root.onclick = e=>{ if (e.target.closest("[data-close]")) closeSheet(); };
+  // Enter in einem Eingabefeld = Speichern (Knopf mit data-enter), statt in die nächste Zeile zu springen
+  root.querySelector(".sheet").addEventListener("keydown", e=>{
+    if (e.key !== "Enter" || e.isComposing || e.target.tagName !== "INPUT") return;
+    const b = root.querySelector("[data-enter]"); if (!b) return;
+    e.preventDefault(); b.click();
+  });
   document.addEventListener("keydown", escClose);
+  if (!sheetHist){ try{ history.pushState({sheet:1}, ""); sheetHist = true; }catch(e){} }
 }
 function runSheetCleanup(){ const f = sheetCleanup; sheetCleanup = null; if (f) try{ f(); }catch(e){} }
 function escClose(e){ if (e.key==="Escape") closeSheet(); }
-function closeSheet(){ runSheetCleanup(); $("sheetRoot").innerHTML = ""; document.removeEventListener("keydown", escClose); }
+function closeSheet(){
+  runSheetCleanup(); $("sheetRoot").innerHTML = ""; document.removeEventListener("keydown", escClose);
+  // per Knopf geschlossen: Verlaufseintrag wieder entfernen – außer gleich danach öffnet sich das nächste Fenster
+  setTimeout(()=>{ if (sheetHist && !leaving && !sheetIsOpen()){ sheetHist = false; ignorePop++; history.back(); } }, 0);
+}
 
 /* ---------- Spracheingabe ---------- */
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -2344,7 +2645,7 @@ function speechToList(t){
 }
 if (SR){
   const mic = $("micBtn"); mic.hidden = false;
-  const inp = $("addInput"); const PH = inp.placeholder;
+  const inp = $("addInput");
   let rec = null;
   mic.addEventListener("click", ()=>{
     if (rec){ try{ rec.stop(); }catch(e){} return; }
@@ -2369,13 +2670,13 @@ if (SR){
       if (m) toast(m);
     };
     rec.onend = ()=>{
-      mic.classList.remove("on"); mic.setAttribute("aria-pressed","false"); inp.placeholder = PH;
+      mic.classList.remove("on"); mic.setAttribute("aria-pressed","false"); inp.classList.remove("listening"); inp.placeholder = inp.dataset.ph || "Artikel hinzufügen";
       rec = null;
       const txt = finalText.trim();
-      if (txt){ inp.value = before; const before2 = Object.keys(state.items).length; addFromText(speechToList(txt)); if (Object.keys(state.items).length > before2) toast(`Gehört: „${txt}“`); }
+      if (txt){ inp.value = before; const before2 = Object.keys(state.items).length; addFromText(isTodo() ? txt : speechToList(txt)); if (Object.keys(state.items).length > before2) toast(`Gehört: „${txt}“`); }
       else { inp.value = before; if (!failed) toast("Nichts verstanden. Tippe nochmal aufs Mikrofon."); }
     };
-    try{ rec.start(); mic.classList.add("on"); mic.setAttribute("aria-pressed","true"); inp.placeholder = "Ich höre zu …"; }
+    try{ rec.start(); mic.classList.add("on"); mic.setAttribute("aria-pressed","true"); inp.classList.add("listening"); inp.placeholder = "Ich höre zu …"; }
     catch(e){ rec = null; toast("Die Spracheingabe konnte nicht starten."); }
   });
 }
@@ -2574,31 +2875,33 @@ function showFound(code, p, msg){
 }
 
 function openEdit(id){
+  if (isTodo()) return openTodoEdit(id);
   const it = state.items[id]; if (!it) return;
   const multi = viewOf() === "multi", shops = listShops();
   let st = multi ? shopFor(it, shops) : currentStore();
   const q = splitQty(it.qty);
   const units = UNIT_CHOICES.includes(q.unit) ? UNIT_CHOICES : UNIT_CHOICES.concat([q.unit]);
   openSheet(`<h3>Artikel bearbeiten</h3>
-    <div class="field"><label for="eName">Name</label><input id="eName" type="text" value="${esc(it.name)}"></div>
+    <div class="field"><label for="eName">Name</label><input id="eName" type="text" enterkeyhint="done" value="${esc(it.name)}"></div>
     <div class="qgrid">
-      <div class="field"><label for="eCount">Anzahl</label><input id="eCount" type="text" inputmode="decimal" value="${esc(q.count)}" placeholder="2"></div>
+      <div class="field"><label for="eCount">Anzahl</label><input id="eCount" type="text" enterkeyhint="done" inputmode="decimal" value="${esc(q.count)}" placeholder="2"></div>
       <span class="times" aria-hidden="true">×</span>
-      <div class="field"><label for="eAmount">Gewicht / Größe</label><input id="eAmount" type="text" inputmode="decimal" value="${esc(q.amount)}" placeholder="500"></div>
+      <div class="field"><label for="eAmount">Gewicht / Größe</label><input id="eAmount" type="text" enterkeyhint="done" inputmode="decimal" value="${esc(q.amount)}" placeholder="500"></div>
       <div class="field"><label for="eUnit">Einheit</label><select id="eUnit">${units.map(u=>`<option value="${esc(u)}"${u===q.unit?" selected":""}>${u?esc(u):"–"}</option>`).join("")}</select></div>
     </div>
     <p class="note" id="ePreview"></p>
-    <div class="field"${showPrices ? "" : " hidden"}><label for="ePrice">Preis pro Stück/Packung (optional)</label><div class="eurwrap"><input id="ePrice" type="text" inputmode="decimal" value="${typeof it.price === "number" ? esc(String(it.price.toFixed(2)).replace(".", ",")) : ""}" placeholder="z. B. 1,29"><span>€</span></div></div>
-    <div class="field"><label for="eNote">Notiz (optional)</label><input id="eNote" type="text" value="${esc(it.note||"")}" placeholder="z. B. Bio, die rote Packung, nur wenn im Angebot"></div>
+    <div class="field"${showPrices ? "" : " hidden"}><label for="ePrice">Preis pro Stück/Packung (optional)</label><div class="eurwrap"><input id="ePrice" type="text" enterkeyhint="done" inputmode="decimal" value="${typeof it.price === "number" ? esc(String(it.price.toFixed(2)).replace(".", ",")) : ""}" placeholder="z. B. 1,29"><span>€</span></div></div>
+    <div class="field"><label for="eNote">Notiz (optional)</label><input id="eNote" type="text" enterkeyhint="done" value="${esc(it.note||"")}" placeholder="z. B. Bio, die rote Packung, nur wenn im Angebot"></div>
     ${multi && shops.length > 1 ? `<div class="field"><label for="eShop">Laden</label><select id="eShop">${shops.map(x=>`<option value="${esc(x.id)}"${x.id === st.id ? " selected" : ""}><span translate="no">${esc(x.name)}</span>${x.auto ? "" : " ✓"}</option>`).join("")}</select></div>` : ""}
-    <div class="field"><label for="eCat">Kategorie</label><select id="eCat">${st.order.map((c,ix)=>`<option value="${c}"${c===catIn(it, st)?" selected":""}>${esc(CATS[c].l)}</option>`).join("")}</select></div>
+    <div class="field"${st.order.length < 2 ? " hidden" : ""}><label for="eCat">${st.coarse ? "Bereich" : "Kategorie"}</label><select id="eCat">${st.order.map((c,ix)=>`<option value="${c}"${c===catIn(it, st)?" selected":""}>${esc(CATS[c].l)}</option>`).join("")}</select></div>
     ${viewOf() !== "simple" ? `<button class="btn ghost" type="button" id="ePin">${pinAbs(st, posMap(st)[it.name.toLowerCase()]) !== undefined ? "Eigener Platz im Markt – ändern" : "Eigenen Platz im Markt geben"}</button>` : ""}
     <p class="note">Alle Mengenfelder sind optional. Wenn du die Kategorie änderst, merkt sich der Zettel das für das nächste Mal.</p>
-    <div class="row"><button class="btn" type="button" id="eSave">Speichern</button><button class="btn danger" type="button" id="eDel">Löschen</button></div>`);
+    <div class="row"><button class="btn" type="button" id="eSave" data-enter>Speichern</button><button class="btn danger" type="button" id="eDel">Löschen</button></div>`);
   const readQty = ()=>formatQty($("eCount").value, $("eAmount").value, $("eUnit").value);
   if ($("ePin")) $("ePin").onclick = ()=>openRoute(st.id, it.name);
   if ($("eShop")) $("eShop").onchange = ()=>{               // anderer Laden → dessen Kategorien anbieten
-    st = storeById($("eShop").value);
+    st = shops.find(x=>x.id === $("eShop").value) || storeById($("eShop").value);
+    $("eCat").closest(".field").hidden = st.order.length < 2;
     const cur = catIn(it, st);
     $("eCat").innerHTML = st.order.map(c=>`<option value="${c}"${c===cur?" selected":""}>${esc(CATS[c].l)}</option>`).join("");
   };
@@ -2613,8 +2916,9 @@ function openEdit(id){
     const qty = readQty(); const cat = $("eCat").value;
     const note = $("eNote").value.trim();
     const pr = toNum($("ePrice").value.replace("€", ""));
-    const changedCat = cat !== it.cat;
-    const patch = {name, qty, cat, note};
+    const changedCat = cat !== catIn(it, st);
+    const patch = {name, qty, note};
+    if (changedCat) patch.cat = cat;
     let shopLearn = null;
     if ($("eShop") && $("eShop").value !== shopFor(it, shops).id){ patch.shop = $("eShop").value; shopLearn = storeById(patch.shop); }
     if (pr != null && pr > 0) patch.price = Math.round(pr*100)/100; else delete it.price;
@@ -2678,6 +2982,7 @@ function openRoute(forStore, pinName){
       <div class="row"><input id="rNew" type="text" placeholder="z. B. Rewe Lister Meile" style="flex:3 1 180px"><button class="btn tag" type="button" id="rAdd" style="flex:1 1 auto">Anlegen</button></div>
       <p class="note">Startet mit der Reihenfolge oben, danach kannst du sie anpassen.</p></div>`);
   const list = $("routeList");
+  if (st.coarse) $("rNewField").hidden = true;          // grobe Bereiche: eigener Markt wird über „Läden festlegen“ gewählt
   const sheet = document.querySelector(".sheet");
   const routeTour = ()=>{ lsSet("tourRoute", 1); const bar = $("rIntro"); if (bar) bar.remove(); startTour(ROUTE_STEPS); };
   $("rHelp").onclick = routeTour;
@@ -2876,21 +3181,21 @@ $("menuBtn").addEventListener("click", openMenu);
 function openMenu(){
   const items = Object.values(state.items);
   const open = items.filter(i=>!i.done).length, done = items.length - open;
-  const dishes = state.dishes.length;
+  const dishes = state.dishes.length, td = isTodo();
   openSheet(`<h3>Menü</h3>
     <div class="menu-stack">
       <div class="menu-card">
-        ${menuRow("lists", "lists", "Listen", `${esc(curList().name)}${lists.length > 1 ? ` · ${lists.length} Listen` : ""}`)}
+        ${menuRow("lists", "lists", td ? "To-do-Listen" : "Einkaufslisten", `${esc(curList().name)}${lists.filter(l=>!!l.todo === td).length > 1 ? ` · ${lists.filter(l=>!!l.todo === td).length} Listen` : ""}`)}
         ${menuRow("share", "people", "Gemeinsame Liste", curList().share ? (syncState().ok ? "Aktiv · verbunden" : "Aktiv · gerade offline") : "Zusammen mit anderen nutzen")}
-        ${menuRow("dishes", "tpl", "Vorlagen & Gerichte", dishes ? `${dishes} gespeichert` : "Wocheneinkauf, Lieblingsrezepte …")}
+        ${td ? "" : menuRow("dishes", "tpl", "Vorlagen & Gerichte", dishes ? `${dishes} gespeichert` : "Wocheneinkauf, Lieblingsrezepte …")}
       </div>
       <div class="menu-card">
         ${menuRow("send", "send", "Liste senden", open ? "" : "Nichts offen", {disabled: !open})}
-        ${menuRow("import", "inbox", "Liste empfangen", "")}
+        ${td ? "" : menuRow("import", "inbox", "Liste empfangen", "")}
       </div>
       <div class="menu-card">
-        ${menuRow("cleardone", "check", "Erledigte entfernen", done ? `${done} im Wagen` : "Nichts abgehakt", {disabled: !done})}
-        ${menuRow("clear", "trash", "Liste leeren", items.length ? `${items.length} Artikel` : "Schon leer", {danger:true, disabled: !items.length})}
+        ${menuRow("cleardone", "check", "Erledigte entfernen", done ? (td ? `${done} erledigt` : `${done} im Wagen`) : "Nichts abgehakt", {disabled: !done})}
+        ${menuRow("clear", "trash", "Liste leeren", items.length ? (td ? `${items.length} Aufgaben` : `${items.length} Artikel`) : "Schon leer", {danger:true, disabled: !items.length})}
       </div>
       <div class="menu-card">
         ${menuRow("settings", "gear", "Einstellungen", "Ansicht, Reihenfolge, Design, Sicherung …")}
@@ -2932,7 +3237,7 @@ function openSettings(){
   openSheet(`<h3>Einstellungen</h3>
     <div class="menu-group"><p class="menu-title">Diese Liste</p><div class="menu-card">
       ${menuRow("view", "plain", "Ansicht", esc(viewText()))}
-      ${menuRow("order", "order", "Reihenfolge im Markt", v === "simple" ? "Nur bei Listen mit Kategorien" : v === "multi" ? "Je Laden" : esc(st.name), {disabled: v === "simple"})}
+      ${menuRow("order", "order", "Reihenfolge im Markt", isTodo() ? "Nur bei Einkaufslisten" : v === "simple" ? "Nur bei Listen mit Kategorien" : v === "multi" ? "Je Laden" : esc(st.name), {disabled: v === "simple"})}
       ${menuRow("freq", "star", "Oft gekauft", freqCfg.show ? `${Math.min(freqTop().length, freqCfg.max)} Vorschläge` : "Ausgeblendet")}
     </div></div>
     <div class="menu-group"><p class="menu-title">Allgemein</p><div class="menu-card">
@@ -2990,7 +3295,7 @@ function openLang(){
   document.querySelector(".sheet").addEventListener("click", e=>{
     const b = e.target.closest("[data-lang]"); if (!b) return;
     if (b.dataset.lang === LANG){ closeSheet(); return; }
-    lsSet("lang", b.dataset.lang); location.reload();
+    lsSet("lang", b.dataset.lang); reloadApp();
   });
 }
 
@@ -3029,7 +3334,7 @@ async function wipeAll(){
     keys.forEach(k=>localStorage.removeItem(k));
   }catch(e){}
   try{ await caches.delete("einkaufszettel-inbox"); await caches.delete("einkaufsliste-settings"); }catch(e){}
-  location.replace(location.pathname);
+  leaving = true; location.replace(location.pathname);
 }
 
 /* ---------- Design ---------- */
@@ -3373,7 +3678,7 @@ document.addEventListener("visibilitychange", ()=>{
 
 /* Einladung: Link mit #join=… (Thema, Schlüssel, Name, Server) */
 function inviteUrl(l){
-  const p = {t:l.share.t, k:l.share.k, n:l.name}; if (l.share.s) p.s = l.share.s;
+  const p = {t:l.share.t, k:l.share.k, n:l.name}; if (l.share.s) p.s = l.share.s; if (l.todo) p.d = 1;
   return location.origin + location.pathname + "#join=" + b64u(new TextEncoder().encode(JSON.stringify(p)));
 }
 function parseInvite(txt){
@@ -3382,7 +3687,7 @@ function parseInvite(txt){
     const p = JSON.parse(new TextDecoder().decode(unb64u(mm[1])));
     if (!/^[A-Za-z0-9_-]{8,64}$/.test(p.t) || typeof p.k !== "string" || unb64u(p.k).length !== 32) return null;
     if (p.s && !/^https?:\/\/[^\s"'<>]+$/.test(p.s)) return null;
-    return {t:p.t, k:p.k, n:String(p.n || "Gemeinsame Liste").slice(0, 40), s:p.s || ""};
+    return {t:p.t, k:p.k, n:String(p.n || "Gemeinsame Liste").slice(0, 40), s:p.s || "", d:p.d === 1};
   }catch(e){ return null; }
 }
 function openJoin(inv){
@@ -3390,7 +3695,7 @@ function openJoin(inv){
   if (have){ switchList(have.id); toast(`„${have.name}“ ist schon gemeinsam auf diesem Gerät.`); return; }
   openSheet(`<div class="welcome-ico" aria-hidden="true">👥</div>
     <h3>„${esc(inv.n)}“ beitreten?</h3>
-    <p class="note" style="color:var(--fg)">Du wurdest zu einer gemeinsamen Einkaufsliste eingeladen. Danach seht ihr alle dieselbe Liste – was einer einträgt oder abhakt, sehen die anderen sofort.</p>
+    <p class="note" style="color:var(--fg)"><span>${inv.d ? "Du wurdest zu einer gemeinsamen To-do-Liste eingeladen." : "Du wurdest zu einer gemeinsamen Einkaufsliste eingeladen."}</span> <span>Danach seht ihr alle dieselbe Liste – was einer einträgt oder abhakt, sehen die anderen sofort.</span></p>
     <p class="note">Die Liste kommt als neue Liste dazu, deine anderen Listen bleiben, wie sie sind.</p>
     <div class="field"><label for="jnName">Dein Name (sehen die anderen)</label><input id="jnName" type="text" maxlength="30" autocomplete="given-name" value="${esc(myName())}" placeholder="z. B. Anna"></div>
     <button class="btn" type="button" id="jnGo">Beitreten</button>
@@ -3400,7 +3705,10 @@ function openJoin(inv){
     if (!nm){ $("jnName").focus(); toast("Bitte gib deinen Namen ein – so sehen die anderen, wer dabei ist."); return; }
     lsSet("myName", nm.slice(0, 30));
     const id = "l" + newId();
-    lists.push({id, name:inv.n, store:storeId, view:"cat", share:{t:inv.t, k:inv.k, s:inv.s || undefined}});
+    const nl = inv.d ? {id, name:inv.n, view:"simple", todo:true} : {id, name:inv.n, store:storeId};
+    if (!inv.d) setKind(nl, "grob");
+    nl.share = {t:inv.t, k:inv.k, s:inv.s || undefined};
+    lists.push(nl);
     saveLists(); switchList(id); closeSheet();
     syncStart(id, {join:true});
     toast(`Beigetreten. Die Liste „${inv.n}“ wird geladen …`);
@@ -3466,7 +3774,7 @@ function openShare(){
   $("shSend").onclick = async ()=>{
     const text = `Hier ist unsere gemeinsame Einkaufsliste „${l.name}“:`;
     if (navigator.share){ try{ await navigator.share({title:tr("Einkaufsliste"), text:tr(text), url}); return; }catch(e){ if (e && e.name === "AbortError") return; } }
-    location.href = "https://wa.me/?text=" + encodeURIComponent(tr(text) + " " + url);
+    leaving = true; setTimeout(()=>{ leaving = false; }, 2000); location.href = "https://wa.me/?text=" + encodeURIComponent(tr(text) + " " + url);
   };
   $("shNameSave").onclick = ()=>{
     const nm = $("shMyName").value.trim(); if (!nm){ $("shMyName").focus(); return; }
@@ -3557,13 +3865,14 @@ function openSupport(){
    Die Beispiel-Artikel werden am Ende wieder entfernt, „Oft gekauft“ bleibt unverändert. */
 const TOUR_STEPS = [
   {sel:".add", t:"<b>Eintragen</b>Tippe ein, was fehlt. Mehrere Sachen gehen in einem Rutsch – auch ohne Komma.", demo:"type"},
-  {sel:"#list", t:"<b>Automatisch sortiert</b>Die App erkennt die Kategorie und sortiert alles so, wie du durch den Markt läufst."},
+  {sel:"#list", t:"<b>Automatisch sortiert</b>Jeder Artikel landet von selbst bei Supermarkt, Drogerie oder Baumarkt – im Supermarkt in groben Bereichen, so wie du durch den Markt läufst."},
   {sel:"#list ul.items li .tick .box", t:"<b>Abhaken</b>Kästchen antippen oder nach rechts wischen – der Artikel wandert in den Wagen. Nach links wischen löscht ihn.", demo:"tick"},
   {sel:".cart", t:"<b>Dein Laufweg</b>Beim Abhaken merkt sich die App, in welcher Reihenfolge du durch den Laden gehst. Am Ende bietet sie an, diese Reihenfolge für deinen Markt zu übernehmen – so wird die Liste jedes Mal passender."},
   {sel:"#shopBtn", when:()=>shopCfg, demo:"shop", t:"<b>Einkaufsmodus</b>Im Laden oben auf den Wagen tippen: große Schrift, nur die offenen Artikel, das Display bleibt an. Beim Beenden fragt die App, ob sie deinen Weg übernehmen soll – auch wenn es mal etwas nicht gab."},
   {sel:"#list ul.items li .label", t:"<b>Menge und Notiz</b>Tippe auf den Namen, um einen Artikel zu ändern, z. B. Menge oder Notiz. Im Einkaufsmodus hakt dagegen jedes Tippen ab."},
   {sel:"#micBtn:not([hidden]), #scanBtn", all:true, t:"<b>Sprechen & Scannen</b>Mit dem Mikrofon diktierst du die Liste, daneben scannst du Barcodes."},
-  {sel:"#storeChip:not([hidden]), #shopsChip:not([hidden])", t:"<b>Dein Markt</b>Wähle Art und Name deines Markts – die Sortierung passt sich an."},
+  {sel:"#storeChip:not([hidden]), #shopsChip:not([hidden])", t:"<b>Dein Markt</b>Optional: Leg fest, in welchen Supermarkt, welche Drogerie oder welchen Baumarkt du gehst – die Sortierung passt sich an."},
+  {sel:"#modeTabs", t:"<b>To-dos</b>Hier oben wechselst du zu deinen To-do-Listen. Ein Termin geht gleich mit: „Reifen wechseln morgen“. Fällige Aufgaben zeigt die Zahl am Knopf."},
   {sel:"#listBtn", t:"<b>Mehrere Listen</b>Tippe auf den Titel, um Listen zu wechseln oder neue anzulegen."},
   {sel:"#menuBtn", t:"<b>Gemeinsam einkaufen</b>Teile eine Liste mit Familie oder Mitbewohnern: Menü → „Gemeinsame Liste“. Per Link oder QR-Code einladen – was einer einträgt oder abhakt, sehen alle sofort."},
   {sel:"#menuBtn", t:"<b>Menü</b>Liste per WhatsApp senden, Gerichte und Einstellungen. Diese Tipps findest du in den Einstellungen wieder."}
@@ -3583,7 +3892,9 @@ function startTour(steps, opt){
   steps = steps || TOUR_STEPS; opt = opt || {};
   const main = steps === TOUR_STEPS;
   steps = steps.filter(x=>!x.when || x.when());
-  if (tourOn) return; tourOn = true;
+  if (tourOn) return;
+  if (main && isTodo()) switchMode("shop");           // die Tour zeigt die Einkaufsliste
+  tourOn = true;
   const snapItems = JSON.stringify(state.items), snapFreq = JSON.stringify(state.freq);
   if (main) syncHold = true;                       // Beispiel-Artikel nicht an andere schicken
   const iconsBefore = showIcons; if (main){ showIcons = false; render(); }   // Beispiele ohne Symbole zeigen
@@ -3742,10 +4053,10 @@ function applyUpdate(){
   if (swReg.waiting){ reloadWanted = true; swReg.waiting.postMessage({type:"skip-waiting"}); return; }
   const w = navigator.serviceWorker.controller || swReg.active;
   if (heldBack && w){
-    const on = e=>{ if (e.data && e.data.type === "applied"){ navigator.serviceWorker.removeEventListener("message", on); location.reload(); } };
+    const on = e=>{ if (e.data && e.data.type === "applied"){ navigator.serviceWorker.removeEventListener("message", on); reloadApp(); } };
     navigator.serviceWorker.addEventListener("message", on);
     w.postMessage({type:"apply"});
-    setTimeout(()=>location.reload(), 3000);           // falls keine Antwort kommt
+    setTimeout(()=>reloadApp(), 3000);           // falls keine Antwort kommt
   }
 }
 function safeToReload(){ return !$("sheetRoot").innerHTML && !$("addInput").value; }
@@ -3758,12 +4069,12 @@ async function setupUpdates(){
   if (swReg.waiting && navigator.serviceWorker.controller) showUpdateReady();
   navigator.serviceWorker.addEventListener("controllerchange", ()=>{
     if (!hadController && !reloadWanted) return;          // allererster Start: nichts neu laden
-    if (reloadWanted || safeToReload()) location.reload();
+    if (reloadWanted || safeToReload()) reloadApp();
     else reloadPending = true;                            // später, wenn die App im Hintergrund war
   });
   document.addEventListener("visibilitychange", ()=>{
     if (document.visibilityState === "visible"){
-      if (reloadPending && safeToReload()) location.reload();
+      if (reloadPending && safeToReload()) reloadApp();
       else if (swReg) swReg.update().catch(()=>{});      // beim Zurückkehren nach Updates schauen
     }
   });
@@ -3793,6 +4104,7 @@ function switchList(id){
   listId = id;
   state.items = lsGet(itemsKey(id), {});
   if (curList().store) { storeId = curList().store; lsSet("store", storeId); }
+  lsSet(curList().todo ? "lastTodo" : "lastShop", id);
   saveLists(); render();
 }
 $("listBtn").addEventListener("click", ()=>openLists());
@@ -3800,27 +4112,23 @@ function openLists(editId){
   if (editId){
     const l = lists.find(x=>x.id===editId); if (!l) return openLists();
     let armed = false;
-    let kind = viewOf(l);
+    let kind = kindOf(l);
+    const isTd = kind === "todo";
     openSheet(`<h3>Liste bearbeiten</h3>
       <div class="field"><label for="lsName">Name</label><input id="lsName" type="text" value="${esc(l.name)}"></div>
-      <p class="design-label">Ansicht</p>
-      <div class="seg" id="leKind">
-        <button type="button" data-kind="cat" aria-pressed="${kind === "cat"}"><b>Kategorien</b><small>ein Markt</small></button>
-        <button type="button" data-kind="multi" aria-pressed="${kind === "multi"}"><b>Nach Läden</b><small>mehrere Märkte</small></button>
-        <button type="button" data-kind="simple" aria-pressed="${kind === "simple"}"><b>Einfach</b><small>untereinander</small></button>
-      </div>
-      <p class="note">Die Artikel bleiben beim Umstellen erhalten und werden neu sortiert.</p>
+      ${isTd ? "" : `<p class="design-label">Ansicht</p>
+      ${KIND_SEG(kind).replace("KINDID", "leKind")}
+      <p class="note">Die Artikel bleiben beim Umstellen erhalten und werden neu sortiert.</p>`}
       <div class="row"><button class="btn" type="button" id="lsSave">Speichern</button>
         <button class="btn danger" type="button" id="lsDel" ${lists.length < 2 ? "disabled" : ""}>Liste löschen</button></div>
       ${lists.length < 2 ? `<p class="note">Die letzte Liste kann nicht gelöscht werden.</p>` : ""}
       <button class="btn ghost" type="button" id="lsBack">Zurück</button>`);
-    $("leKind").onclick = e=>{ const b = e.target.closest("[data-kind]"); if (!b) return; kind = b.dataset.kind; document.querySelectorAll("#leKind [data-kind]").forEach(x=>x.setAttribute("aria-pressed", x === b ? "true" : "false")); };
+    if ($("leKind")) $("leKind").onclick = e=>{ const b = e.target.closest("[data-kind]"); if (!b) return; kind = b.dataset.kind; document.querySelectorAll("#leKind [data-kind]").forEach(x=>x.setAttribute("aria-pressed", x === b ? "true" : "false")); };
     $("lsSave").onclick = ()=>{
       const n = $("lsName").value.trim(); if (n) l.name = n;
-      if (kind !== viewOf(l)){
-        l.view = kind; delete l.simple;
-        if (kind === "multi" && !l.shops){ const sid = l.store || storeId; l.shops = sid !== "standard" ? [sid] : []; }
-        toast(kind === "multi" ? "Die Liste ist jetzt nach Läden aufgeteilt." : kind === "simple" ? "Die Liste ist jetzt eine einfache Liste." : "Die Liste ist jetzt nach Kategorien sortiert.");
+      if (!isTd && kind !== kindOf(l)){
+        setKind(l, kind);
+        toast(kind === "grob" ? "Die Liste ist jetzt in Supermarkt, Drogerie und Baumarkt aufgeteilt." : kind === "multi" ? "Die Liste ist jetzt nach Läden aufgeteilt." : kind === "simple" ? "Die Liste ist jetzt eine einfache Liste." : "Die Liste ist jetzt nach Kategorien sortiert.");
       }
       saveLists(); render(); openLists();
     };
@@ -3836,18 +4144,16 @@ function openLists(editId){
     return;
   }
   const storeName = id=>{ const st = storeList().find(x=>x.id===id); return st ? st.name : ""; };
-  openSheet(`<h3>Listen</h3>
-    <p class="note">Jede Liste hat eigene Artikel und merkt sich ihren Markt. Antippen wechselt die Liste.</p>
-    <div class="menu-card">${lists.map(l=>`<div class="lrow">
-      <button class="menu-row" type="button" data-switch="${esc(l.id)}">${ico("lists")}<span class="mt"><b><span translate="no">${esc(l.name)}</span></b><small>${listCount(l.id)} offen · ${viewOf(l) === "simple" ? "einfache Liste" : viewOf(l) === "multi" ? esc(shortShops(l)) : esc(storeName(l.store) || "")}</small></span>${l.id === listId ? '<em class="pill new">Aktiv</em>' : ""}</button>
+  const tdMode = !!curList().todo, mine = lists.filter(l=>!!l.todo === tdMode);
+  const sub = l=>{ const k = kindOf(l); return k === "todo" ? `${listCount(l.id)} offen${todoDueCount(l.id) ? ` · ${todoDueCount(l.id)} fällig` : ""}` : `${listCount(l.id)} offen · ${k === "simple" ? "einfache Liste" : k === "grob" ? "Supermarkt · Drogerie · Baumarkt" : k === "multi" ? esc(shortShops(l)) : esc(storeName(l.store) || "")}`; };
+  openSheet(`<h3>${tdMode ? "To-do-Listen" : "Einkaufslisten"}</h3>
+    <p class="note">${tdMode ? "Jede To-do-Liste hat eigene Aufgaben, z. B. Haushalt, Garten, Arbeit. Antippen wechselt die Liste." : "Jede Liste hat eigene Artikel. Antippen wechselt die Liste."}</p>
+    <div class="menu-card">${mine.map(l=>`<div class="lrow">
+      <button class="menu-row" type="button" data-switch="${esc(l.id)}">${ico(tdMode ? "check" : "lists")}<span class="mt"><b><span translate="no">${esc(l.name)}</span></b><small>${sub(l)}</small></span>${l.id === listId ? '<em class="pill new">Aktiv</em>' : ""}</button>
       <button class="fqdel" type="button" data-ledit="${esc(l.id)}" aria-label="${esc(l.name)} bearbeiten">⋯</button></div>`).join("")}</div>
-    <div class="field"><label for="lsNew">Neue Liste</label>
-      <input id="lsNew" type="text" placeholder="z. B. Wocheneinkauf, Drogerie, Party"></div>
-    <div class="seg" id="lsKind">
-      <button type="button" data-kind="cat" aria-pressed="true"><b>Kategorien</b><small>ein Markt</small></button>
-      <button type="button" data-kind="multi" aria-pressed="false"><b>Nach Läden</b><small>mehrere Märkte</small></button>
-      <button type="button" data-kind="simple" aria-pressed="false"><b>Einfach</b><small>untereinander</small></button>
-    </div>
+    <div class="field"><label for="lsNew">${tdMode ? "Neue To-do-Liste" : "Neue Liste"}</label>
+      <input id="lsNew" type="text" placeholder="${tdMode ? "z. B. Haushalt, Garten, Arbeit" : "z. B. Wocheneinkauf, Party"}"></div>
+    ${tdMode ? "" : KIND_SEG("grob").replace("KINDID", "lsKind")}
     <button class="btn tag" type="button" id="lsAdd">Liste anlegen</button>
     <button class="btn ghost" type="button" data-close>Schließen</button>`);
   document.querySelector(".sheet").addEventListener("click", e=>{
@@ -3858,34 +4164,46 @@ function openLists(editId){
   const add = ()=>{
     const n = $("lsNew").value.trim(); if (!n){ $("lsNew").focus(); return; }
     const id = "l" + newId();
+    if (tdMode){ lists.push({id, name:n, view:"simple", todo:true}); saveLists(); switchList(id); closeSheet(); toast(`To-do-Liste „${n}“ angelegt.`); return; }
     const kind = document.querySelector('#lsKind [aria-pressed="true"]').dataset.kind;
-    lists.push({id, name:n, store:storeId, view:kind, shops: kind === "multi" ? (storeId !== "standard" ? [storeId] : []) : undefined});
+    const nl = {id, name:n, store:storeId}; setKind(nl, kind);
+    lists.push(nl);
     saveLists(); switchList(id);
     closeSheet(); toast(kind === "multi" ? `Liste „${n}“ angelegt. Die Läden ergeben sich aus den Artikeln.` : `Liste „${n}“ angelegt.`);
   };
   $("lsAdd").onclick = add;
-  $("lsKind").onclick = e=>{ const b = e.target.closest("[data-kind]"); if (!b) return; document.querySelectorAll("#lsKind [data-kind]").forEach(x=>x.setAttribute("aria-pressed", x === b ? "true" : "false")); };
+  if ($("lsKind")) $("lsKind").onclick = e=>{ const b = e.target.closest("[data-kind]"); if (!b) return; document.querySelectorAll("#lsKind [data-kind]").forEach(x=>x.setAttribute("aria-pressed", x === b ? "true" : "false")); };
   $("lsNew").addEventListener("keydown", e=>{ if (e.key === "Enter"){ e.preventDefault(); add(); } });
 }
 
-function viewText(l){ l = l || curList(); const v = viewOf(l); return v === "simple" ? "Einfache Liste" : v === "multi" ? "Nach Läden: " + shortShops(l) : "Mit Kategorien · " + (storeById(l.store) || currentStore()).name; }
+function viewText(l){ l = l || curList(); const k = kindOf(l); return k === "todo" ? "To-do-Liste" : k === "grob" ? "Bereiche: Supermarkt · Drogerie · Baumarkt" : k === "simple" ? "Einfache Liste" : k === "multi" ? "Nach Läden: " + shortShops(l) : "Mit Kategorien · " + (storeById(l.store) || currentStore()).name; }
+const KIND_SEG = k=>`<div class="seg four" id="KINDID">
+        <button type="button" data-kind="grob" aria-pressed="${k === "grob"}"><b>Bereiche</b><small>Supermarkt · Drogerie · Baumarkt</small></button>
+        <button type="button" data-kind="simple" aria-pressed="${k === "simple"}"><b>Einfach</b><small>untereinander</small></button>
+        <button type="button" data-kind="cat" aria-pressed="${k === "cat"}"><b>Kategorien</b><small>fein, ein Markt</small></button>
+        <button type="button" data-kind="multi" aria-pressed="${k === "multi"}"><b>Nach Läden</b><small>fein, mehrere Märkte</small></button>
+      </div>`;
 function openView(){
-  const l = curList(), v = viewOf(l);
+  const l = curList(), v = kindOf(l);
+  if (v === "todo"){ toast("To-do-Listen haben keine Ansicht zum Umstellen."); return; }
   const opt = (id, t, d)=>`<button type="button" class="menu-row" data-view="${id}" role="radio" aria-checked="${v === id}">${ico(id === "simple" ? "plain" : id === "multi" ? "shops" : "lists")}<span class="mt"><b>${t}</b><small>${d}</small></span><span class="radio" aria-hidden="true"></span></button>`;
   openSheet(`<h3>Ansicht: <span translate="no">${esc(l.name)}</span></h3>
     <div class="menu-card">
-      ${opt("cat", "Mit Kategorien", "Ein Markt, sortiert nach dessen Reihenfolge")}
-      ${opt("multi", "Nach Läden", "Eine Liste für mehrere Läden – Eier landen beim Supermarkt, ein Hammer beim Baumarkt. Ganz automatisch.")}
+      ${opt("grob", "Bereiche (Standard)", "Immer aufgeteilt in Supermarkt, Drogerie und Baumarkt. Im Supermarkt nur wenige grobe Bereiche – die genaue Reihenfolge lernt die App über die einzelnen Artikel.")}
       ${opt("simple", "Einfache Liste", "Ohne Kategorien und Markt – alles untereinander")}
     </div>
-    ${v === "multi" ? `<button class="btn ghost" type="button" id="vShops">Läden festlegen (optional)</button>` : ""}
+    <p class="menu-title" style="margin-top:14px">Feiner unterteilt</p>
+    <div class="menu-card">
+      ${opt("cat", "Mit Kategorien", "Ein Markt, sortiert nach dessen Reihenfolge")}
+      ${opt("multi", "Nach Läden", "Eine Liste für mehrere Läden – Eier landen beim Supermarkt, ein Hammer beim Baumarkt. Ganz automatisch.")}
+    </div>
+    ${v === "multi" || v === "grob" ? `<button class="btn ghost" type="button" id="vShops">${v === "grob" ? "Bestimmte Märkte festlegen (optional)" : "Läden festlegen (optional)"}</button>` : ""}
     <p class="note">Die Kategorien werden immer im Hintergrund erkannt. Beim Umschalten ist alles sofort richtig sortiert.</p>
     <button class="btn" type="button" data-close>Fertig</button>`);
   document.querySelector(".sheet").addEventListener("click", e=>{
     if (e.target.closest("#vShops")){ openShops(); return; }
     const b = e.target.closest("[data-view]"); if (!b) return;
-    l.view = b.dataset.view; delete l.simple;
-    if (l.view === "multi" && !l.shops) l.shops = storeId !== "standard" ? [storeId] : [];
+    setKind(l, b.dataset.view);
     saveLists(); render(); openView();
   });
 }
@@ -4138,7 +4456,7 @@ function showRestore(obj, fname){
       for (const [k,v] of Object.entries(obj.data)) if (typeof v === "string" && /^[\w.\-]+$/.test(k)) localStorage.setItem(LS + "." + k, v);
       localStorage.setItem(LS + ".lastbackup", JSON.stringify(Date.parse(obj.created) || Date.now()));
     }catch(e){ toast("Wiederherstellen hat nicht geklappt: zu wenig Speicher?"); return; }
-    location.reload();
+    reloadApp();
   };
 }
 
