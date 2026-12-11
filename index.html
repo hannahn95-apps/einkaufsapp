@@ -280,7 +280,18 @@ details.adv summary{cursor:pointer;color:var(--muted);font-weight:700;font-size:
 .sign .count{font-size:calc(13px*var(--fs));font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
 
 ul.items{list-style:none;margin:6px 0 0;padding:0;background:var(--surface);border-radius:var(--r);border:1px solid var(--line)}
-ul.items li{position:relative;overflow:hidden;border-top:1px solid var(--line)}
+ul.items li{position:relative;overflow:hidden;border-top:1px solid var(--line);-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+ul.items li.lp .rowin{background:var(--line);transition:background .3s}
+/* Verschieben (gedrückt halten) */
+.mvgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin:6px 0 12px}
+.mvbtn{border:2px solid var(--line);background:var(--surface);border-radius:var(--r);padding:12px 10px;font-weight:700;text-align:left;min-height:48px;line-height:1.25}
+.mvbtn[aria-pressed="true"]{border-color:var(--aisle);background:var(--aisle);color:var(--aisle-fg)}
+.mvbtn small{display:block;font-weight:400;font-size:calc(12.5px*var(--fs));opacity:.8}
+/* To-dos: wer macht's */
+.who{flex:0 0 auto;font-size:calc(13px*var(--fs));font-weight:700;border-radius:999px;padding:1px 8px;background:var(--aisle);color:var(--aisle-fg);white-space:nowrap;max-width:9em;overflow:hidden;text-overflow:ellipsis}
+.who.other{background:none;color:var(--muted);border:1.5px solid var(--line)}
+li.done .who{background:none;color:var(--done);border:1.5px solid var(--line)}
+.whofilter{margin-top:12px}
 .rowin{position:relative;display:flex;align-items:center;gap:4px;min-height:52px;background:var(--surface);touch-action:pan-y}
 .rowin.snap{transition:transform .2s ease}
 .sw-bg{position:absolute;inset:0;display:none;align-items:center;justify-content:space-between;padding:0 18px;font-weight:700;color:#fff}
@@ -488,6 +499,7 @@ body.todo #scanBtn, body.todo #shopBtn, body.todo #freqWrap, body.todo #storeChi
 li.done .due{background:none;color:var(--done);border-color:var(--line)}
 .todo-sec.over .sign .name{color:var(--danger)}
 .duechips{padding-top:0;flex-wrap:wrap}
+.duechips .chip.on{border-style:solid;border-color:var(--aisle);background:var(--aisle);color:var(--aisle-fg)}
 body.shopmode #syncBar, body.shopmode #sumLine, body.shopmode #updBar, body.shopmode #shareIco{display:none!important}
 body.shopmode .sub .store{border:0;background:none;padding:0;pointer-events:none;max-width:55%}
 body.shopmode .sub .store b{font-weight:600;color:var(--muted);font-size:calc(14px*var(--fsb))}
@@ -545,7 +557,12 @@ body.shopmode .sub .store svg:last-child{display:none}
   </div>
   <p class="hint" id="hint">Beim Tippen erscheinen Vorschläge. Mehrere Artikel gehen in einem Rutsch: „2 Milch 500 g Hack Bananen“<span id="hintPrice">, Preise mit „1,29 €“</span>. In der Liste nach rechts wischen zum Abhaken, nach links zum Löschen.</p>
 
-  <p class="hint" id="hintTodo" hidden>Eine Aufgabe pro Eintrag. Ein Termin geht gleich mit: „Reifen wechseln morgen“, „Müll rausbringen Freitag“, „Steuer bis 31.5.“. Antippen öffnet die Aufgabe, das Kästchen hakt ab.</p>
+  <p class="hint" id="hintTodo" hidden>Eine Aufgabe pro Eintrag. Ein Termin geht gleich mit: „Reifen wechseln morgen“, „Müll rausbringen Freitag“, „Steuer bis 31.5.“. In geteilten Listen teilt „@Name“ die Aufgabe zu. Antippen öffnet die Aufgabe, das Kästchen hakt ab, gedrückt halten teilt zu.</p>
+
+  <div class="seg two whofilter" id="whoFilter" hidden>
+    <button type="button" data-wf="all" aria-pressed="true"><b>Alle</b></button>
+    <button type="button" data-wf="mine" aria-pressed="false"><b>Meine</b><small>mir zugeteilt</small></button>
+  </div>
 
   <div id="freqWrap" hidden>
     <div class="chips-label">Oft gekauft</div>
@@ -804,18 +821,18 @@ const KW_DE = {
     d_foto:"fotos foto fotobuch geschenkpapier karte karten glückwunschkarte geschenk batterien kerzen deko"
   },
   bau: {
-    b_garten:"erde blumenerde pflanzerde pflanze pflanzen dünger samen rasensamen saatgut gartenschlauch schlauch blumentopf topf töpfe übertopf rasenmäher spaten schaufel harke rechen gartenschere vogelfutter rindenmulch kies blumen",
+    b_garten:"rattengift mausefalle mäusefalle rattenfalle schneckenkorn unkrautvernichter rasendünger erde blumenerde pflanzerde pflanze pflanzen dünger samen rasensamen saatgut gartenschlauch schlauch blumentopf topf töpfe übertopf rasenmäher spaten schaufel harke rechen gartenschere vogelfutter rindenmulch kies blumen",
     b_werkzeug:"werkzeug hammer schraubendreher schraubenzieher zange säge bohrer bohrmaschine akkuschrauber bit bits wasserwaage zollstock maßband cuttermesser cutter spachtel werkzeugkasten schleifpapier schleifer stichsäge inbus ratsche",
-    b_befest:"schrauben schraube dübel nägel nagel muttern mutter unterlegscheiben haken kabelbinder winkel montagekleber kleber klebeband panzertape silikon kartusche schellen gewindestange heißkleber",
-    b_elektro:"kabel verlängerungskabel steckdosenleiste mehrfachsteckdose lampe lampen leuchte leuchtmittel glühbirne led birne schalter steckdose sicherung lichterkette bewegungsmelder zeitschaltuhr",
+    b_befest:"holzleim weißleim leim sekundenkleber schrauben schraube dübel nägel nagel muttern mutter unterlegscheiben haken kabelbinder winkel montagekleber kleber klebeband panzertape silikon kartusche schellen gewindestange heißkleber",
+    b_elektro:"mehrfachstecker zeitschaltuhr bewegungsmelder kabel verlängerungskabel steckdosenleiste mehrfachsteckdose lampe lampen leuchte leuchtmittel glühbirne led birne schalter steckdose sicherung lichterkette bewegungsmelder zeitschaltuhr",
     b_farbe:"farbe wandfarbe lack lasur grundierung pinsel farbrolle abdeckfolie malerkrepp kreppband abklebeband spachtelmasse acryl tapete tapetenkleister kleister",
     b_sanitaer:"duschkopf brausekopf wasserhahn armatur siphon dichtung dichtungen rohr abfluss spülkasten wc-sitz klobrille duschvorhang",
     b_holz:"holz latten latte bretter brett leisten leiste spanplatte osb mdf sperrholz kantholz dachlatte",
     b_bau:"zement mörtel beton gips putz fliesenkleber sand estrich rigips gipskarton dämmung dämmwolle",
     b_boden:"fliesen laminat teppich vinyl fugenmasse fußleisten trittschalldämmung",
     b_tuer:"türgriff scharnier schloss vorhängeschloss beschläge fenstergriff türstopper briefkasten",
-    b_haushalt:"aufbewahrungsbox box regal mülleimer putzeimer eimer besen wischmopp handschuhe arbeitshandschuhe leiter tritt batterien",
-    b_auto:"scheibenwischer frostschutz motoröl fahrradschlauch luftpumpe fahrradschloss eiskratzer"
+    b_haushalt:"streusalz aufbewahrungsbox box regal mülleimer putzeimer eimer besen wischmopp handschuhe arbeitshandschuhe leiter tritt batterien",
+    b_auto:"wd40 kriechöl schmieröl scheibenwischer frostschutz motoröl fahrradschlauch luftpumpe fahrradschloss eiskratzer"
   },
   getr: {
     g_leergut:"leergut pfand pfandbon kasten-zurück leere-kisten flaschen-zurück",
@@ -1367,8 +1384,12 @@ function shopFor(i, stores){
   const drogOnly = lmc[0] === "drogerie" || lmc[0] === "baby";      // Drogerie- und Baby-Artikel (Windeln, Babybrei …) gibt es nicht im Supermarkt-Abschnitt
   const lmKnows = lmc[1] > 0 && !drogOnly;
   if (drogOnly){ const d = stores.find(x=>x.type === "drog"); if (d) return d; }
+  // Haushalts-/Non-Food-Sachen, die der Baumarkt kennt (Glühbirne, Holzleim, Gartenschlauch, Mausefalle …), gehören in den Baumarkt
+  if (lmc[0] === "haushalt" || lmc[0] === "nonfood"){ const bs = stores.find(x=>x.type === "bau"); if (bs && scoreCat(i.name, "bau", true)[1] > 0) return bs; }
   for (const s of stores){
-    if (s.auto && s.type !== "lm" && lmKnows) continue;
+    // Kennt der Supermarkt den Artikel, bleibt er dort – außer ein Fachmarkt kennt ihn deutlich besser
+    // (z. B. „Gartenschlauch“: Baumarkt genau, Supermarkt nur über „…lauch“)
+    if (s.auto && s.type !== "lm" && lmKnows && scoreCat(i.name, s.type, true)[1] <= lmc[1] + 40) continue;
     if (s.auto && drogOnly && s.type !== "lm" && s.type !== "drog") continue;   // Drogerie-Artikel nicht in Apotheke & Co.
     const [c, sc] = scoreCat(i.name, s.type, true);      // Ladenwahl nach Wortschatz; gemerkte Kategorien zählen hier nicht
     if (!sc) continue;
@@ -1739,7 +1760,7 @@ function render(){
   const st = currentStore(); $("storeTxt").textContent = st.name;
 
   const items = Object.entries(state.items).map(([id,v])=>Object.assign({id},v));
-  const open = items.filter(i=>!i.done), done = items.filter(i=>i.done);
+  let open = items.filter(i=>!i.done); const done = items.filter(i=>i.done);
   const total = items.length;
   $("progText").textContent = total ? `${done.length} von ${total}` : "leer";
   $("hint").hidden = !!total; $("hintPrice").hidden = !showPrices;
@@ -1760,6 +1781,8 @@ function render(){
   let html = "";
   const todo = isTodo();
   $("hint").hidden = todo || !!total; $("hintTodo").hidden = !todo || !!total;
+  const wf = $("whoFilter"); wf.hidden = !(todo && curList().share && myName() && total);
+  if (!wf.hidden) wf.querySelectorAll("[data-wf]").forEach(b=>b.setAttribute("aria-pressed", b.dataset.wf === whoFilter ? "true" : "false"));
   const view = viewOf(), simple = view === "simple", multi = view === "multi";
   // „Weg anpassen“ im Wagen: wenn der Weg abweicht, die Frage aber noch nicht in der Liste steht (noch nicht alles abgehakt)
   const tripBtn = (!simple && done.length > 1 && pendingTrips().some(storeHasOpen)) ? `<button class="btn ghost" type="button" data-act="tripreview">Weg anpassen</button>` : "";
@@ -1769,6 +1792,14 @@ function render(){
   if (!total && todo){
     html = `<div class="empty"><strong>Keine Aufgaben</strong>Tippe oben ein, was zu tun ist – mit Termin z. B. „Reifen wechseln morgen“.</div>`;
   } else if (todo){
+    // Geteilte Liste: „Meine“ zeigt nur, was mir zugeteilt ist
+    if (whoFilter === "mine" && curList().share && myName()){
+      const me = myName().toLowerCase();
+      const keep = i=>(i.who || "").toLowerCase() === me;
+      const hid = open.filter(i=>!keep(i)).length;
+      open = open.filter(keep);
+      if (hid) html += `<p class="note" style="margin:10px 2px 0">${EN ? `${hid} more ${hid === 1 ? "task is" : "tasks are"} assigned to others or nobody.` : `${hid} weitere ${hid === 1 ? "Aufgabe ist" : "Aufgaben sind"} anderen oder niemandem zugeteilt.`}</p>`;
+    }
     // To-dos: nach Fälligkeit gruppiert; ohne Termine einfach untereinander
     const bucket = i=>{ if (!i.due) return "none"; const n = dueDiff(i.due); return n < 0 ? "over" : n === 0 ? "today" : n === 1 ? "tom" : n < 7 ? "week" : "later"; };
     const B = [["over", "Überfällig"], ["today", "Heute"], ["tom", "Morgen"], ["week", "Diese Woche"], ["later", "Später"], ["none", "Ohne Termin"]];
@@ -1867,7 +1898,7 @@ function rowHtml(i, cat){
   const icon = showIcons && !i.due && !curList().todo ? `<span class="iico" aria-hidden="true">${itemIcon(i, cat)}</span>` : "";
   return `<li class="${i.done?"done":""}${justToggled===i.id?" pop":""}" data-id="${esc(i.id)}">
     <div class="sw-bg" aria-hidden="true"><span class="sw-l">${CHECK}${i.done ? "Zurück" : "Abhaken"}</span><span class="sw-r">Löschen<svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12.5A1.5 1.5 0 0 0 8.5 21h7a1.5 1.5 0 0 0 1.5-1.5L18 7M9 7V4h6v3"/></svg></span></div>
-    <div class="rowin"><button class="tick" type="button" data-act="toggle" aria-pressed="${i.done?"true":"false"}"><span class="box">${CHECK}</span>${icon}<span class="label" translate="no"><span translate="no">${esc(i.name)}</span>${i.by && curList().share && i.by !== myName() ? `<small class="iby">${esc(i.by)}</small>` : ""}${i.note?`<small class="inote">${esc(i.note)}</small>`:""}</span>${i.qty?`<span class="qty">${esc(i.qty)}</span>`:""}${i.due ? dueChip(i) : ""}${lt?`<span class="price">${fmtEUR(lt)}</span>`:""}</button><button class="more" type="button" data-act="edit" aria-label="${esc(i.name)} bearbeiten">⋯</button></div>
+    <div class="rowin"><button class="tick" type="button" data-act="toggle" aria-pressed="${i.done?"true":"false"}"><span class="box">${CHECK}</span>${icon}<span class="label" translate="no"><span translate="no">${esc(i.name)}</span>${i.by && curList().share && i.by !== myName() ? `<small class="iby">${esc(i.by)}</small>` : ""}${i.note?`<small class="inote">${esc(i.note)}</small>`:""}</span>${i.qty?`<span class="qty">${esc(i.qty)}</span>`:""}${i.due ? dueChip(i) : ""}${i.who ? whoChip(i) : ""}${lt?`<span class="price">${fmtEUR(lt)}</span>`:""}</button><button class="more" type="button" data-act="edit" aria-label="${esc(i.name)} bearbeiten">⋯</button></div>
   </li>`;
 }
 
@@ -1921,16 +1952,62 @@ function parseDue(raw){
   }
   return {text:raw.trim(), due:null};
 }
+/* Wer macht's? Nur in geteilten To-do-Listen: ich + alle, die der Liste beigetreten sind */
+function todoPeople(){
+  const l = curList(); if (!l.todo || !l.share) return [];
+  const me = myName(), st = syncState(l.id), out = [];
+  if (me) out.push(me);
+  for (const m of (st ? st.members : [])) if (m.name && !out.some(x=>x.toLowerCase() === m.name.toLowerCase())) out.push(m.name);
+  return out;
+}
+function whoChip(i){
+  if (!i.who || !curList().share) return "";
+  const mine = myName() && i.who.toLowerCase() === myName().toLowerCase();
+  return `<span class="who${mine ? "" : " other"}" translate="no">${esc(mine ? (EN ? "Me" : "Ich") : i.who)}</span>`;
+}
+let whoFilter = lsGet("todoFilter", "all") === "mine" ? "mine" : "all";
+$("whoFilter").addEventListener("click", e=>{
+  const b = e.target.closest("[data-wf]"); if (!b) return;
+  whoFilter = b.dataset.wf; lsSet("todoFilter", whoFilter); render();
+});
+/* Schnell zuteilen (gedrückt halten auf einer Aufgabe in einer geteilten Liste) */
+function openAssign(id){
+  const it = state.items[id]; if (!it) return;
+  const ppl = todoPeople();
+  if (!ppl.length){ openTodoEdit(id); return; }
+  openSheet(`<h3>Wer macht's?</h3>
+    <p class="note"><span translate="no">${esc(it.name)}</span></p>
+    <div class="mvgrid" id="asGrid">${ppl.map(n=>`<button type="button" class="mvbtn" data-who="${esc(n)}" aria-pressed="${(it.who || "").toLowerCase() === n.toLowerCase()}"><span translate="no">${esc(n)}</span>${n === myName() ? "<small>du</small>" : ""}</button>`).join("")}
+      <button type="button" class="mvbtn" data-who="" aria-pressed="${!it.who}">Niemand<small>noch offen</small></button></div>
+    <button class="btn ghost" type="button" id="asEdit">Aufgabe bearbeiten</button>`);
+  $("asGrid").onclick = e=>{
+    const b = e.target.closest("[data-who]"); if (!b) return;
+    const w = b.dataset.who;
+    if (w) api.updateItem(id, {who:w}); else { delete it.who; api.updateItem(id, {}); }
+    closeSheet();
+    toast(w ? (EN ? `${it.name}: ${w}` : `${it.name}: macht ${w}`) : (EN ? `${it.name}: unassigned` : `${it.name}: niemand zugeteilt`));
+  };
+  $("asEdit").onclick = ()=>openTodoEdit(id);
+}
 function addTodos(text){
   const parts = String(text).split(/[;\n]+/).map(x=>x.trim()).filter(Boolean);
   const now = Date.now(), msgs = [];
   parts.forEach((raw, ix)=>{
-    const {text:t, due} = parseDue(raw);
+    let {text:t, due} = parseDue(raw);
+    // „@Anna Müll rausbringen“ → Anna zuteilen (in geteilten Listen)
+    let who = "";
+    const at = t.match(/(?:^|\s)@(\S+)/);
+    if (at && curList().share){
+      const ppl = todoPeople(), w = at[1].toLowerCase();
+      who = ppl.find(n=>n.toLowerCase() === w) || ppl.find(n=>n.toLowerCase().startsWith(w)) || (at[1].charAt(0).toUpperCase() + at[1].slice(1));
+      t = (t.slice(0, at.index) + " " + t.slice(at.index + at[0].length)).replace(/\s+/g, " ").trim() || t;
+    }
     const name = t.charAt(0).toUpperCase() + t.slice(1);
     const ex = Object.values(state.items).find(v=>!v.done && v.name.toLowerCase() === name.toLowerCase());
     if (ex){ msgs.push(EN ? `“${name}” is already on the list` : `„${name}“ steht schon drauf`); return; }
     const item = {name, done:false, t:now + ix};
     if (due) item.due = due;
+    if (who) item.who = who.slice(0, 30);
     if (curList().share && myName()) item.by = myName().slice(0, 30);
     api.setItem(newId(), item);
     if (due) msgs.push(EN ? `${name}: due ${dueText(due)}` : `${name}: fällig ${dueText(due)}`);
@@ -1979,6 +2056,8 @@ function openTodoEdit(id){
       <button class="chip" type="button" data-q="w">Nächste Woche</button><button class="chip" type="button" data-q="x">Kein Datum</button>
     </div>
     <div class="field"><label for="tNote">Notiz (optional)</label><input id="tNote" type="text" value="${esc(it.note || "")}" enterkeyhint="done" placeholder="z. B. Telefonnummer, Details"></div>
+    ${todoPeople().length ? `<p class="design-label">Wer macht's?</p>
+    <div class="chips duechips" id="tWho">${todoPeople().map(n=>`<button class="chip${(it.who || "").toLowerCase() === n.toLowerCase() ? " on" : ""}" type="button" data-who="${esc(n)}"><span translate="no">${esc(n)}</span></button>`).join("")}<button class="chip${it.who ? "" : " on"}" type="button" data-who="">Niemand</button></div>` : ""}
     ${it.by && curList().share ? `<p class="note">Eingetragen von <span translate="no">${esc(it.by)}</span></p>` : ""}
     <div class="row"><button class="btn" type="button" id="tSave" data-enter>Speichern</button><button class="btn danger" type="button" id="tDel">Löschen</button></div>`);
   $("tQuick").onclick = e=>{
@@ -1986,9 +2065,16 @@ function openTodoEdit(id){
     const q = b.dataset.q;
     $("tDue").value = q === "x" ? "" : q === "w" ? inDays(nextWeekday(1)) : inDays(+q);
   };
+  let who = it.who || "";
+  if ($("tWho")) $("tWho").onclick = e=>{
+    const b = e.target.closest("[data-who]"); if (!b) return;
+    who = b.dataset.who;
+    $("tWho").querySelectorAll(".chip").forEach(c=>c.classList.toggle("on", c === b));
+  };
   $("tSave").onclick = ()=>{
     const name = $("tName").value.trim() || it.name;
     const patch = {name, note:$("tNote").value.trim()};
+    if (who) patch.who = who; else delete it.who;
     const d = $("tDue").value;
     if (/^\d{4}-\d{2}-\d{2}$/.test(d)) patch.due = d; else delete it.due;
     api.updateItem(id, patch);
@@ -2224,6 +2310,7 @@ $("list").addEventListener("click", e=>{
   if (act==="tripreview"){ openTripReview({intro:"Bis hierher bist du anders gelaufen, als die Liste sortiert ist."}); return; }
   if (act==="cleardone"){ clearDone(); return; }
   if (swipeJustEnded) return;
+  if (lpFired){ lpFired = false; return; }                 // nach dem Gedrückthalten kein Abhaken/Bearbeiten
   const li = b.closest("li"); const id = li && li.dataset.id; const it = state.items[id]; if (!it) return;
   if (act==="toggle"){
     // Normal: nur das Kästchen (und der Rand davor) hakt ab, Tippen auf den Namen öffnet „Bearbeiten“.
@@ -2234,6 +2321,48 @@ $("list").addEventListener("click", e=>{
   }
   if (act==="edit") openEdit(id);
 });
+/* Verschieben: Laden (Supermarkt / Drogerie / Baumarkt …) und Bereich antippen – die App merkt sich das für das nächste Mal */
+function openMove(id){
+  const it = state.items[id]; if (!it) return;
+  const v = viewOf();
+  if (v === "simple"){ openEdit(id); return; }
+  const multi = v === "multi", shops = multi ? listShops() : [currentStore()];
+  const cur = multi ? shopFor(it, shops) : currentStore();
+  let st = cur;
+  const save = (toShop, cat)=>{
+    const patch = {}, msg = [];
+    if (multi && toShop.id !== cur.id){
+      patch.shop = toShop.id;
+      const k = it.name.toLowerCase(), base = storeById(toShop.id) || toShop;
+      state.freq[k] = Object.assign({name:it.name, n:0}, state.freq[k] || {}, {shop:base.id, shopType:toShop.type});
+      msg.push(toShop.name);
+    }
+    if (cat && cat !== catIn(it, toShop)){ patch.cat = cat; api.learn([{name:it.name, cat, count:false, explicit:true, type:toShop.type}]); msg.push(CATS[cat].l); }
+    if (Object.keys(patch).length) api.updateItem(id, patch); else render();
+    closeSheet();
+    if (msg.length) toast(`${it.name} → ${msg.join(" · ")}`);
+  };
+  const catsHtml = ()=>st.order.length < 2 ? "" : `<p class="design-label">${st.coarse ? "Bereich" : "Kategorie"}</p>
+    <div class="mvgrid" id="mvCat">${st.order.map(c=>`<button type="button" class="mvbtn" data-cat="${c}" aria-pressed="${st.id === cur.id && c === catIn(it, st)}">${esc(CATS[c].l)}</button>`).join("")}</div>`;
+  openSheet(`<h3>Verschieben</h3>
+    <p class="note"><b translate="no">${esc(it.name)}</b> – <span>wohin gehört der Artikel? Die App merkt sich das.</span></p>
+    ${shops.length > 1 ? `<p class="design-label">Laden</p><div class="mvgrid" id="mvShop">${shops.map(x=>`<button type="button" class="mvbtn" data-shop="${esc(x.id)}" aria-pressed="${x.id === cur.id}"><span translate="no">${esc(x.name)}</span></button>`).join("")}</div>` : ""}
+    <div id="mvCats">${catsHtml()}</div>
+    <div class="row"><button class="btn" type="button" id="mvSave">Fertig</button><button class="btn ghost" type="button" id="mvEdit">Bearbeiten …</button></div>`);
+  let pick = null;
+  if ($("mvShop")) $("mvShop").onclick = e=>{
+    const b = e.target.closest("[data-shop]"); if (!b) return;
+    st = shops.find(x=>x.id === b.dataset.shop) || cur; pick = null;
+    $("mvShop").querySelectorAll("[data-shop]").forEach(x=>x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+    if (st.order.length < 2){ save(st, null); return; }                     // Drogerie/Baumarkt: ein Tippen genügt
+    $("mvCats").innerHTML = catsHtml();
+    const pre = catIn(it, st);
+    $("mvCats").querySelectorAll("[data-cat]").forEach(x=>x.setAttribute("aria-pressed", x.dataset.cat === pre ? "true" : "false"));
+  };
+  $("mvCats").onclick = e=>{ const b = e.target.closest("[data-cat]"); if (b) save(st, b.dataset.cat); };
+  $("mvSave").onclick = ()=>save(st, pick);
+  $("mvEdit").onclick = ()=>openEdit(id);
+}
 function toggleItem(id){
   const it = state.items[id]; if (!it) return;
   justToggled = id;
@@ -2252,14 +2381,29 @@ function deleteItem(id){
 /* ---------- Wischen: nach rechts = abhaken, nach links = löschen ---------- */
 let swipe = null, swipeJustEnded = false;
 const SWIPE_GO = 90;
+/* Gedrückt halten (0,5 s): Artikel in einen anderen Laden / Bereich verschieben; bei To-dos: zuteilen bzw. bearbeiten */
+let lpTimer = null, lpFired = false;
+function lpCancel(){ if (lpTimer){ clearTimeout(lpTimer); lpTimer = null; } document.querySelectorAll("#list li.lp").forEach(x=>x.classList.remove("lp")); }
 $("list").addEventListener("pointerdown", e=>{
   const row = e.target.closest(".rowin");
   if (!row || e.target.closest(".more") || (e.pointerType === "mouse" && e.button !== 0)) return;
   swipe = {row, li: row.closest("li"), id: row.closest("li").dataset.id, x: e.clientX, y: e.clientY, pid: e.pointerId, active:false, dx:0};
+  lpCancel(); lpFired = false;
+  const li = swipe.li, id = swipe.id;
+  li.classList.add("lp");
+  lpTimer = setTimeout(()=>{
+    lpTimer = null; li.classList.remove("lp");
+    if (!state.items[id]) return;
+    lpFired = true; swipe = null;
+    if (navigator.vibrate) try{ navigator.vibrate(25); }catch(_){}
+    if (isTodo()) openAssign(id); else openMove(id);
+  }, 500);
 });
+$("list").addEventListener("contextmenu", e=>{ if (e.target.closest("ul.items li")) e.preventDefault(); });
 window.addEventListener("pointermove", e=>{
   if (!swipe || e.pointerId !== swipe.pid) return;
   const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
+  if (lpTimer && Math.hypot(dx, dy) > 10) lpCancel();
   if (!swipe.active){
     if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)){ swipe = null; return; }  // senkrecht = scrollen
     if (Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(dy) * 1.3) return;
@@ -2275,6 +2419,7 @@ window.addEventListener("pointermove", e=>{
   swipe.li.classList.toggle("sw-go", Math.abs(dx) >= SWIPE_GO);
 }, {passive:false});
 function endSwipe(e){
+  lpCancel();
   if (!swipe || (e && e.pointerId !== swipe.pid)) return;
   const s = swipe; swipe = null;
   if (!s.active) return;
@@ -3869,7 +4014,7 @@ const TOUR_STEPS = [
   {sel:"#list ul.items li .tick .box", t:"<b>Abhaken</b>Kästchen antippen oder nach rechts wischen – der Artikel wandert in den Wagen. Nach links wischen löscht ihn.", demo:"tick"},
   {sel:".cart", t:"<b>Dein Laufweg</b>Beim Abhaken merkt sich die App, in welcher Reihenfolge du durch den Laden gehst. Am Ende bietet sie an, diese Reihenfolge für deinen Markt zu übernehmen – so wird die Liste jedes Mal passender."},
   {sel:"#shopBtn", when:()=>shopCfg, demo:"shop", t:"<b>Einkaufsmodus</b>Im Laden oben auf den Wagen tippen: große Schrift, nur die offenen Artikel, das Display bleibt an. Beim Beenden fragt die App, ob sie deinen Weg übernehmen soll – auch wenn es mal etwas nicht gab."},
-  {sel:"#list ul.items li .label", t:"<b>Menge und Notiz</b>Tippe auf den Namen, um einen Artikel zu ändern, z. B. Menge oder Notiz. Im Einkaufsmodus hakt dagegen jedes Tippen ab."},
+  {sel:"#list ul.items li .label", t:"<b>Menge und Notiz</b>Tippe auf den Namen, um einen Artikel zu ändern, z. B. Menge oder Notiz. Gedrückt halten verschiebt ihn in einen anderen Laden oder Bereich. Im Einkaufsmodus hakt dagegen jedes Tippen ab."},
   {sel:"#micBtn:not([hidden]), #scanBtn", all:true, t:"<b>Sprechen & Scannen</b>Mit dem Mikrofon diktierst du die Liste, daneben scannst du Barcodes."},
   {sel:"#storeChip:not([hidden]), #shopsChip:not([hidden])", t:"<b>Dein Markt</b>Optional: Leg fest, in welchen Supermarkt, welche Drogerie oder welchen Baumarkt du gehst – die Sortierung passt sich an."},
   {sel:"#modeTabs", t:"<b>To-dos</b>Hier oben wechselst du zu deinen To-do-Listen. Ein Termin geht gleich mit: „Reifen wechseln morgen“. Fällige Aufgaben zeigt die Zahl am Knopf."},
