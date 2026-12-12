@@ -1370,8 +1370,9 @@ function render(){
   } else if (!total){
     html = `<div class="empty"><strong>Noch nichts auf dem Zettel</strong>${simple
       ? "Tippe oben ein, was fehlt. Alles steht einfach untereinander."
-      : curList().grob ? "Tippe oben ein, was fehlt. Die Artikel landen automatisch bei Supermarkt, Drogerie oder Baumarkt."
+      : curList().grob ? "Tippe oben ein, was fehlt – die Artikel landen automatisch bei Supermarkt, Drogerie oder Baumarkt. Oder tippe unten beim Laden auf +."
       : "Tippe oben ein, was fehlt. Die Artikel sortieren sich automatisch nach Kategorie."}</div>`;
+    if (multi && curList().grob && !shopOn) for (const sh of listShops()) html += `<section class="shop noitems">${shopHead(sh, 0)}</section>`;
   } else if (multi){
     // Nach Läden: erst der Laden, darin die Kategorien in dessen Reihenfolge
     const shops = listShops();
@@ -1379,8 +1380,12 @@ function render(){
     for (const i of open) by.get(shopFor(i, shops).id).push(i);
     for (const sh of shops){
       const its = by.get(sh.id);
-      if (!its.length){ html += tripPromptHtml(sh, true); continue; }   // Laden fertig: ggf. nach dem Weg fragen
-      html += `<section class="shop"><div class="shophead"><span><span translate="no">${esc(sh.name)}</span></span><small>${its.length}</small></div>`;
+      if (!its.length){
+        html += tripPromptHtml(sh, true);                                  // Laden fertig: ggf. nach dem Weg fragen
+        if (curList().grob && !shopOn) html += `<section class="shop noitems">${shopHead(sh, 0)}</section>`;   // Bereiche: Laden bleibt sichtbar, zum Eintragen per +
+        continue;
+      }
+      html += `<section class="shop">${shopHead(sh, its.length)}`;
       html += sectionsHtml(its, sh);
       html += `</section>`;
     }
@@ -1790,6 +1795,37 @@ function chainTargetList(p){
   }
   return best;
 }
+/* Kopf eines Laden-Abschnitts mit „+“: direkt in diesen Laden eintragen */
+function shopHead(sh, n){
+  return `<div class="shophead"><span><span translate="no">${esc(sh.name)}</span></span><small>${n ? n : (EN ? "empty" : "leer")}</small><button type="button" class="shopadd" data-act="shopadd" data-store="${esc(sh.id)}" aria-label="${esc((EN ? "Add to " : "Hinzufügen: ") + sh.name)}">+</button></div>`;
+}
+function addToShop(text, sh){
+  const parts = splitItems(text).map(parse).filter(p=>p && p.name);
+  if (!parts.length) return;
+  const msgs = addEntries(parts);
+  const names = new Set(parts.map(p=>p.name.toLowerCase()));
+  for (const [id, it] of Object.entries(state.items)){
+    if (it.done || !names.has(it.name.toLowerCase())) continue;
+    const k = it.name.toLowerCase();
+    if (okKey(k)) state.freq[k] = Object.assign({name:it.name, n:0}, state.freq[k] || {}, {shop:sh.id, shopType:sh.type});   // merken: gehört hierher
+    if (it.shop !== sh.id) api.updateItem(id, {shop:sh.id});
+  }
+  persistLocal(); render();
+  toast(`${parts.map(p=>p.name).join(", ")} → ${sh.name}` + (msgs.length ? " · " + msgs.join(" · ") : ""));
+}
+function openShopAdd(sid){
+  const sh = listShops().find(x=>x.id === sid); if (!sh) return;
+  openSheet(`<h3><span>Hinzufügen:</span> <span translate="no">${esc(sh.name)}</span></h3>
+    <div class="field"><input id="saInput" type="text" enterkeyhint="done" autocomplete="off" placeholder="z. B. ${sh.type === "bau" ? "Schrauben, Dübel" : sh.type === "drog" ? "Shampoo, Zahnpasta" : "Milch, Brot"}"></div>
+    <p class="note">Mehrere mit Komma trennen. Die App merkt sich, dass diese Artikel hierher gehören.</p>
+    <div class="row"><button class="btn" type="button" id="saAdd" data-enter>Hinzufügen</button><button class="btn ghost" type="button" data-close>Fertig</button></div>`);
+  setTimeout(()=>{ const i = $("saInput"); if (i) i.focus(); }, 60);
+  $("saAdd").onclick = ()=>{
+    const i = $("saInput"), v = i.value;
+    if (!v.trim()){ i.focus(); return; }
+    i.value = ""; addToShop(v, sh); i.focus();
+  };
+}
 function addFromText(text){
   if (isTodo()) return addTodos(text);
   const parts = splitItems(text).map(parse).filter(p=>p && p.name);
@@ -1861,6 +1897,7 @@ $("storeChip").addEventListener("click", ()=>openStorePicker({onPick: id=>{ setS
 $("list").addEventListener("click", e=>{
   const b = e.target.closest("[data-act]"); if (!b) return;
   const act = b.dataset.act;
+  if (act==="shopadd"){ openShopAdd(b.dataset.store); return; }
   if (act==="learn" || act==="learnitems" || act==="learnno"){ tripAct(act, storeForAct(b), render); return; }
   if (act==="tripreview"){ openTripReview({intro:"Bis hierher bist du anders gelaufen, als die Liste sortiert ist."}); return; }
   if (act==="cleardone"){ clearDone(); return; }
@@ -3208,6 +3245,7 @@ const pubTimers = {};
 function syncPublishSoon(lid, ms){ clearTimeout(pubTimers[lid]); pubTimers[lid] = setTimeout(()=>syncPublish(lid), ms == null ? 900 : ms); }
 async function syncSend(l, obj){
   if (myName()) obj.nm = myName().slice(0, 30);
+  const L = listById(l.id); if (L && L.todo) obj.lt = "todo";        // Art der Liste mitschicken: To-do-Liste bleibt bei allen eine To-do-Liste
   const body = await seal(l, obj);
   const r = await fetch(`${l.share.s || syncServer()}/${l.share.t}`, {method:"POST", body});
   if (!r.ok) throw new Error("http " + r.status);
@@ -3307,6 +3345,16 @@ function syncConnect(lid, since){
     const obj = await unseal(l, d.message);
     if (!isObj(obj) || typeof obj.d !== "string" || !DEV_RE.test(obj.d) || obj.d === DEVICE || typeof obj.k !== "string") return;
     const m3 = smeta(lid); m3.names = m3.names || {};
+    // Die anderen führen diese Liste als To-do-Liste (z. B. weil sie mit einer älteren App-Version beigetreten sind): hier genauso
+    if (obj.lt === "todo"){
+      const L = listById(lid);
+      if (L && !L.todo){
+        L.todo = true; L.view = "simple"; delete L.grob; delete L.simple; delete L.shops; delete L.store;
+        saveLists();
+        if (lid === listId){ lsSet("lastTodo", lid); render(); }
+        toast(`„${L.name}“ ist eine gemeinsame To-do-Liste und steht jetzt bei den To-dos.`);
+      }
+    }
     if (obj.k === "bye"){ delete m3.seen[obj.d]; delete m3.names[obj.d]; ssave(lid, m3); syncStatusChanged(); return; }   // hat die Liste verlassen
     m3.seen[obj.d] = Date.now(); if (typeof obj.nm === "string" && obj.nm.trim()) m3.names[obj.d] = obj.nm.trim().slice(0, 30); ssave(lid, m3);
     if (obj.k === "hi"){ syncStatusChanged(); return; }
@@ -3848,11 +3896,21 @@ function openLists(editId){
       ${isTd ? "" : `<p class="design-label">Ansicht</p>
       ${KIND_SEG(kind).replace("KINDID", "leKind")}
       <p class="note">Die Artikel bleiben beim Umstellen erhalten und werden neu sortiert.</p>`}
+      <button class="btn ghost" type="button" id="lsConv">${isTd ? "In Einkaufsliste umwandeln" : "In To-do-Liste umwandeln"}</button>
       <div class="row"><button class="btn" type="button" id="lsSave">Speichern</button>
         <button class="btn danger" type="button" id="lsDel" ${lists.length < 2 ? "disabled" : ""}>Liste löschen</button></div>
       ${lists.length < 2 ? `<p class="note">Die letzte Liste kann nicht gelöscht werden.</p>` : ""}
       <button class="btn ghost" type="button" id="lsBack">Zurück</button>`);
     if ($("leKind")) $("leKind").onclick = e=>{ const b = e.target.closest("[data-kind]"); if (!b) return; kind = b.dataset.kind; document.querySelectorAll("#leKind [data-kind]").forEach(x=>x.setAttribute("aria-pressed", x === b ? "true" : "false")); };
+    // Einkaufsliste ↔ To-do-Liste (z. B. wenn eine geteilte To-do-Liste hier als Einkaufsliste gelandet ist)
+    $("lsConv").onclick = ()=>{
+      if (isTd){ delete l.todo; l.store = l.store || storeId; setKind(l, "grob"); }
+      else { l.todo = true; l.view = "simple"; delete l.grob; delete l.simple; delete l.shops; delete l.store; }
+      saveLists();
+      if (l.id === listId){ lsSet(l.todo ? "lastTodo" : "lastShop", l.id); render(); }
+      closeSheet();
+      toast(l.todo ? `„${l.name}“ steht jetzt bei den To-dos.` : `„${l.name}“ ist jetzt eine Einkaufsliste.`);
+    };
     $("lsSave").onclick = ()=>{
       const n = $("lsName").value.trim(); if (n) l.name = n;
       if (!isTd && kind !== kindOf(l)){
